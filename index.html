@@ -932,6 +932,15 @@ main > #categories > .wrap > .bounty-picks-heading{
 .bounty-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;background:#edf5ef;color:#175c47;font-size:12px;font-weight:800;margin:4px 3px}
 @media(max-width:650px){.bounty-public-form,.bounty-recipe-form,.community-answer-form{grid-template-columns:1fr}.bounty-recipe-form button,.bounty-public-form textarea{grid-column:1}}
 </style>
+
+<style id="bounty-floating-arrows-fix">
+#bountyFloatingNavigation{position:fixed!important;right:16px!important;bottom:16px!important;left:auto!important;top:auto!important;z-index:2147483647!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;gap:9px!important;align-items:center!important;direction:rtl!important;padding:8px!important;background:rgba(255,253,249,.98)!important;border:1px solid #dfe8df!important;border-radius:17px!important;box-shadow:0 5px 22px rgba(20,60,43,.25)!important}
+#bountyFloatingNavigation button{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:104px!important;min-height:48px!important;padding:8px 13px!important;border:0!important;border-radius:12px!important;background:#176b58!important;color:#fff!important;font-family:inherit!important;font-size:14px!important;font-weight:800!important;cursor:pointer!important}
+#bountyFloatingNavigation #bountyBackArrow{background:#a8667d!important}
+#bountyFloatingNavigation button span{display:inline-block!important;font-size:25px!important;line-height:1!important;font-weight:900!important}
+#bountyFloatingNavigation button b{display:inline-block!important;font-size:14px!important;white-space:nowrap!important}
+@media(max-width:580px){#bountyFloatingNavigation{right:10px!important;bottom:10px!important;left:10px!important;justify-content:center!important}#bountyFloatingNavigation button{flex:1 1 0!important;max-width:180px!important;min-width:0!important;min-height:48px!important}}
+</style>
 </head>
 <body>
 
@@ -974,9 +983,13 @@ main > #categories > .wrap > .bounty-picks-heading{
 
 
 
-<div class="page-navigation" aria-label="التنقل بين صفحات باونتي">
-  <button type="button" class="page-back" onclick="bountyGoBack()">↩ رجوع</button>
-  <button type="button" class="page-home" onclick="showPage('home')">⌂ الرئيسية</button>
+<div id="bountyFloatingNavigation" aria-label="التنقل بين صفحات باونتي">
+  <button type="button" id="bountyBackArrow" aria-label="رجوع" title="رجوع" onclick="bountyGoBack()">
+    <span aria-hidden="true">&#8594;</span><b>رجوع</b>
+  </button>
+  <button type="button" id="bountyHomeArrow" aria-label="الرئيسية" title="الرئيسية" onclick="showPage('home')">
+    <span aria-hidden="true">&#8962;</span><b>الرئيسية</b>
+  </button>
 </div>
 
 <main id="home">
