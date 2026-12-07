@@ -912,6 +912,12 @@ main > #categories > .wrap > .bounty-picks-heading{
 .community-question{background:#fff;border:1px solid #e5e9df;border-radius:14px;padding:15px;margin:10px 0}.community-question p{margin:0 0 8px}.community-answer{color:#61756a;font-size:13px;margin-top:8px}
 @media(max-width:600px){.bounty-directory-list{grid-template-columns:1fr}.community-form{display:grid}}
 </style>
+<style id="bounty-community-public-answers">
+.community-public-answers{display:grid;gap:7px;margin:10px 0}
+.community-answer-form{margin-top:12px}
+.community-answer-form input{min-width:0}
+#healthyRecipes,#bountyCommunity{scroll-margin-top:120px}
+</style>
 </head>
 <body>
 
@@ -986,15 +992,14 @@ main > #categories > .wrap > .bounty-picks-heading{
 <section class="main-sections-nav" id="mainSectionsNav" aria-label="أقسام باونتي">
  <div class="wrap">
   <div class="main-sections-grid">
-   <a href="#mainSectionsNav" onclick="showPage('home');return false"><span>☷</span>تقسيمات الموقع</a>
    <a href="#homeHero" onclick="showPage('home');return false"><span>⌕</span>البحث</a>
    <a href="#homeSearchResults" onclick="showPage('home');return false"><span>▤</span>نتائج البحث</a>
    <a href="#directoryCategories" onclick="showPage('home');return false"><span>▦</span>تصنيفات الدليل الشامل</a>
    <a href="#featured" onclick="showPage('featured');return false"><span>♡</span>المتاجر المميزة</a>
    <a href="#categories" onclick="showPage('categories');return false"><span>▣</span>اختيارات باونتي</a>
-   <a href="#bountyCommunity" onclick="showPage('home');return false"><span>💬</span>اسأل مجتمع باونتي</a>
+   <a href="#bountyCommunity" onclick="return navigateHomeSection('bountyCommunity')"><span>💬</span>اسأل مجتمع باونتي</a>
    <a href="#visualNew" onclick="showPage('home');return false"><span>✧</span>جديدنا</a>
-   <a href="#healthyRecipes" onclick="showPage('home');return false"><span>🥗</span>وصفات صحية</a>
+   <a href="#healthyRecipes" onclick="return navigateHomeSection('healthyRecipes')"><span>🥗</span>وصفات صحية</a>
    <a href="#homeLatestArticles" onclick="showPage('home');return false"><span>▤</span>آخر مقالات باونتي</a>
    <a href="#visualPromos" onclick="showPage('home');return false"><span>💡</span>اطلب ما تحتاجه</a>
   </div>
@@ -1343,11 +1348,7 @@ function renderRegionCards(){
   </button>`;
  }).join('');
 }
-const articles=[
- {title:"ما هو نظام الكيتو؟ وما المنتجات التي يبحث عنها متبعوه؟",text:"نظام الكيتو نمط غذائي يعتمد على تقليل الكربوهيدرات بدرجة كبيرة وزيادة الاعتماد على الدهون، مع تناول كمية مناسبة من البروتين. عند البحث عن منتجات تناسب هذا النمط، من المهم قراءة الملصق الغذائي والتحقق من كمية الكربوهيدرات في الحصة الواحدة، والانتباه إلى أحجام الحصص والمكونات. لا يعني وصف المنتج بأنه «كيتو» أنه مناسب للجميع؛ فاختيار النظام الغذائي يعتمد على الحالة الصحية والاحتياجات الفردية، ومن الأفضل استشارة مختص قبل البدء."},
- {title:"كيف تقرأ بطاقة المنتج الغذائي؟",text:"ابدأ بحجم الحصة، ثم راجع السعرات والمكونات والعناصر الغذائية. اقرأ قائمة المكونات بترتيب تنازلي حسب الوزن، وانتبه للسكريات المضافة ومعلومات الحساسية. قارن المنتجات على أساس حجم الحصة نفسه، ولا تعتمد على الواجهة الأمامية للعبوة وحدها."},
- {title:"من أين أبدأ عند اختيار زيت الزيتون؟",text:"اقرأ بيانات العبوة وتاريخ الإنتاج وبلد المنشأ وطريقة الحفظ. احفظ الزيت بعيداً عن الضوء والحرارة، وتحقق من سلامة العبوة ومصدرها. قد تختلف الجودة والخصائص بين المنتجات، لذلك تساعدك المعلومات الواضحة على المقارنة."}
-];
+const articles=[];
 
 function renderHomeHighlights(){
  const featured=document.getElementById('featuredListings');
@@ -1998,7 +1999,7 @@ async function loadBlogPosts(){
  try{
   const {data,error}=await supabaseClient.from('blog_posts').select('*').eq('status','published').order('created_at',{ascending:false});
   if(error)throw error;
-  bountyBlogPosts=(data||[]).filter(p=>!['ماهو نظام الكيتو','ما هو نظام الكيتو؟ وما المنتجات التي يبحث عنها متبعوه؟','كيف تقرا بطاقة المنتج الغذائي','كيف تقرأ بطاقة المنتج الغذائي؟','من اين ابدأ عند اختيار زيت الزيتون','من أين أبدأ عند اختيار زيت الزيتون؟'].includes((p.title||'').trim())).map(p=>({...p,title:p.title||'محتوى من باونتي',excerpt:p.excerpt||'',content:p.content||p.excerpt||'',category:p.category||'مقالات باونتي',read_minutes:Number(p.read_minutes)||3,image_url:p.image_url||''}));
+  bountyBlogPosts=(data||[]).filter(p=>!['ماهو نظام الكيتو','ما هو نظام الكيتو؟ وما المنتجات التي يبحث عنها متبعوه؟','كيف تقرا بطاقة المنتج الغذائي','كيف تقرأ بطاقة المنتج الغذائي؟','من اين ابدأ عند اختيار زيت الزيتون','من أين أبدأ عند اختيار زيت الزيتون؟'].includes((p.title||'').trim()) && !['ما هو نظام الكيتو؟ وما المنتجات التي يبحث عنها متبعوه؟','كيف تقرأ بطاقة المنتج الغذائي؟','من أين أبدأ عند اختيار زيت الزيتون؟'].includes((p.title||'').trim())).map(p=>({...p,title:p.title||'محتوى من باونتي',excerpt:p.excerpt||'',content:p.content||p.excerpt||'',category:p.category||'مقالات باونتي',read_minutes:Number(p.read_minutes)||3,image_url:p.image_url||''}));
   const orig=[]; /* لا تُعرض مقالات التجربة القديمة */
   /* const orig=articles.map((a,i)=>({title:a.title,excerpt:['نظرة تمهيدية على فكرة النظام والمنتجات المناسبة له.','إرشادات مبسطة لقراءة المكونات والقيم الغذائية.','معلومات تساعدك على اختيار زيت الزيتون وحفظه.'][i],content:a.text,category:['أنظمة غذائية','دليل المنتجات','اختيارات واعية'][i],read_minutes:[4,3,3][i],image_url:''})); */
   const titles=new Set(bountyBlogPosts.map(p=>normalizeSearchText(p.title)));
@@ -2024,7 +2025,35 @@ function openVisitorRecipeForm(){document.getElementById('visitorRecipeModal')?.
 function closeVisitorRecipeForm(){document.getElementById('visitorRecipeModal')?.classList.remove('open')}
 async function submitVisitorRecipe(event){event.preventDefault();const payload={name:document.getElementById('visitorRecipeName').value.trim(),category:document.getElementById('visitorRecipeCategory').value.trim(),suitable_for:document.getElementById('visitorRecipeGroup').value,content:document.getElementById('visitorRecipeBody').value.trim(),email:document.getElementById('visitorRecipeEmail').value.trim()||null,status:'pending'};try{const {error}=await supabaseClient.from('bounty_recipes').insert(payload);if(error)throw error;const mailSubject=encodeURIComponent('وصفة صحية جديدة للاعتماد - '+payload.name);const mailBody=encodeURIComponent('اسم الوصفة: '+payload.name+'\nالتصنيف: '+payload.category+'\nالفئة: '+payload.suitable_for+'\n\nالمكونات وطريقة التحضير:\n'+payload.content+'\n\nبريد المرسل: '+(payload.email||'غير مضاف'));window.location.href='mailto:bounty.ksa@outlook.com?subject='+mailSubject+'&body='+mailBody;document.getElementById('visitorRecipeForm').reset();closeVisitorRecipeForm();toast('تم حفظ الوصفة بانتظار الاعتماد وفتح رسالة البريد لإرسالها.');}catch(e){toast('تعذر إرسال الوصفة. تأكدي من إعداد جداول باونتي.');console.error(e)}}
 document.getElementById('visitorRecipeForm')?.addEventListener('submit',submitVisitorRecipe);
-async function loadCommunityQuestions(){const box=document.getElementById('communityQuestions');if(!box||!supabaseClient)return;try{const {data,error}=await supabaseClient.from('bounty_community_posts').select('*').eq('status','published').order('created_at',{ascending:false});if(error)throw error;box.innerHTML=(data||[]).length?(data||[]).map(q=>`<article class="community-question"><p>${escapeHTML(q.question)}</p>${q.answer?`<div class="community-answer">${escapeHTML(q.answer)}</div>`:''}</article>`).join(''):'<div class="empty">لا توجد أسئلة منشورة حتى الآن.</div>'}catch(e){console.warn('Community questions unavailable',e)}}
+function navigateHomeSection(sectionId){
+ showPage('home');
+ window.setTimeout(()=>document.getElementById(sectionId)?.scrollIntoView({behavior:'smooth',block:'start'}),120);
+ return false;
+}
+async function loadCommunityQuestions(){
+ const box=document.getElementById('communityQuestions');if(!box||!supabaseClient)return;
+ try{
+  const {data:questions,error}=await supabaseClient.from('bounty_community_posts').select('*').eq('status','published').order('created_at',{ascending:false});
+  if(error)throw error;
+  const {data:answers,error:answersError}=await supabaseClient.from('bounty_community_answers').select('*').order('created_at',{ascending:true});
+  if(answersError)throw answersError;
+  const answerRows=answers||[];
+  box.innerHTML=(questions||[]).length?(questions||[]).map(q=>{
+   const replies=answerRows.filter(a=>String(a.post_id)===String(q.id));
+   return `<article class="community-question" id="community-question-${escapeHTML(q.id)}"><p>${escapeHTML(q.question)}</p>${q.answer?`<div class="community-answer">${escapeHTML(q.answer)}</div>`:''}<div class="community-public-answers">${replies.map(a=>`<div class="community-answer"><strong>إجابة من المجتمع:</strong> ${escapeHTML(a.answer)}</div>`).join('')}</div><form class="community-form community-answer-form" onsubmit="submitCommunityAnswer(event,'${String(q.id).replace(/'/g,'')}')"><input name="answer" required maxlength="700" placeholder="اكتب إجابتك ليستفيد الجميع..."><button class="search-button" type="submit">إضافة إجابة</button></form></article>`;
+  }).join(''):'<div class="empty">لا توجد أسئلة منشورة حتى الآن.</div>';
+ }catch(e){console.warn('Community questions unavailable',e);box.innerHTML='<div class="empty">تعذر تحميل الأسئلة والإجابات حاليًا.</div>'}
+}
+async function submitCommunityAnswer(event,postId){
+ event.preventDefault();
+ const form=event.currentTarget,answer=String(new FormData(form).get('answer')||'').trim();
+ if(!answer)return;
+ try{
+  const {error}=await supabaseClient.from('bounty_community_answers').insert({post_id:postId,answer});
+  if(error)throw error;
+  await loadCommunityQuestions();toast('تمت إضافة إجابتك، شكرًا لمشاركتك!');
+ }catch(err){toast('تعذرت إضافة الإجابة. تأكدي من تشغيل تحديث قاعدة بيانات إجابات المجتمع.');console.error(err)}
+}
 document.getElementById('communityQuestionForm')?.addEventListener('submit',async e=>{e.preventDefault();const question=document.getElementById('communityQuestion').value.trim();try{const {error}=await supabaseClient.from('bounty_community_posts').insert({question,status:'published'});if(error)throw error;document.getElementById('communityQuestion').value='';await loadCommunityQuestions();toast('تم نشر سؤالك للمجتمع.')}catch(err){toast('تعذر إرسال السؤال. تأكدي من إعداد جداول باونتي.');console.error(err)}});
 window.addEventListener('load',()=>{loadCommunityQuestions();});
 </script>
