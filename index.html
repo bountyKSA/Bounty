@@ -903,6 +903,14 @@ main > #categories > .wrap > .bounty-picks-heading{
 .bounty-book-icon{width:1em;height:1em;display:inline-block;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 .main-sections-grid a .bounty-book-icon{width:1em;height:1em}
 .visual-section-title h2 .bounty-book-icon{width:.9em;height:.9em}
+
+/* أزرار التنقل الثابتة: الرجوع والرئيسية */
+.page-navigation{position:fixed;left:18px;bottom:18px;z-index:100;display:flex;gap:9px;direction:rtl}
+.page-navigation button{border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;box-shadow:0 5px 18px #123f3426;cursor:pointer}
+.page-navigation .page-home{background:#145b49;color:#fff}
+.page-navigation .page-back{background:#fff;color:#145b49;border:1px solid #cbded2}
+@media(max-width:650px){.page-navigation{left:12px;bottom:12px}.page-navigation button{padding:10px 13px;font-size:14px}}
+
 </style>
 <style id="bounty-requested-sections">
 .main-sections-nav{padding:10px 0 16px!important;background:transparent!important}
@@ -965,6 +973,12 @@ main > #categories > .wrap > .bounty-picks-heading{
 
 
 
+
+<div class="page-navigation" aria-label="التنقل بين صفحات باونتي">
+  <button type="button" class="page-back" onclick="bountyGoBack()">↩ رجوع</button>
+  <button type="button" class="page-home" onclick="showPage('home')">⌂ الرئيسية</button>
+</div>
+
 <main id="home">
 <!-- الواجهة الرئيسية: البحث هو أول وأوضح عنصر -->
 
@@ -978,13 +992,13 @@ main > #categories > .wrap > .bounty-picks-heading{
       </div>
 <section class="main-sections-nav" id="mainSectionsNav" aria-label="أقسام باونتي">
  <div class="wrap"><div class="main-sections-grid">
-  <a href="#directoryCategories" onclick="showPage('directoryCategories');return false"><span>▦</span>تصنيفات الدليل الشامل</a>
+  <a href="#directory" onclick="showPage('directory');return false"><span>▦</span>الدليل الشامل</a>
   <a href="#featured" onclick="showPage('featured');return false"><span>♡</span>المتاجر المميزة</a>
   <a href="#categories" onclick="showPage('categories');return false"><span>✧</span>اختيارات باونتي</a>
   <a href="#communityPage" onclick="showPage('communityPage');return false"><span>💬</span>اسأل مجتمع باونتي</a>
   <a href="#visualNew" onclick="showPage('visualNew');return false"><span>✦</span>جديدنا</a>
   <a href="#recipesPage" onclick="showPage('recipesPage');return false"><span>🥗</span>وصفات صحية</a>
-  <a href="#blog" onclick="showPage('blog');return false"><span>▤</span>المدونة</a>
+  <a href="#blog" onclick="showPage('blog');return false"><span>▤</span>آخر مقالات باونتي</a>
   <a href="#visualPromos" onclick="showPage('visualPromos');return false"><span>💡</span>اطلب ما تحتاجه</a>
  </div></div>
 </section>
@@ -994,7 +1008,7 @@ main > #categories > .wrap > .bounty-picks-heading{
           <button onclick="searchAll()" aria-label="بحث">⌕</button>
         </div>
         <label class="visual-select"><span>⌖</span><select id="homeRegion"><option value="">جميع المدن</option><option>الرياض</option><option>القصيم</option><option>مكة المكرمة</option><option>المدينة المنورة</option><option>المنطقة الشرقية</option><option>عسير</option><option>تبوك</option><option>حائل</option><option>الحدود الشمالية</option><option>جازان</option><option>نجران</option><option>الباحة</option><option>الجوف</option></select></label>
-        <label class="visual-select"><span>▦</span><select id="homeType"><option value="">جميع الأقسام</option><option>متاجر</option><option value="مزارع">المزارع المحلية</option><option value="مخابز">مخابز صحية</option><option value="مطاعم ومقاهٍ">المطاعم والمقاهي الصحية</option><option>أسر منتجة</option><option>مكملات غذائية</option><option value="مراكز صحية وعلاجية">المراكز الصحية والعلاجية</option><option value="عطارة وأعشاب">العطارة والأعشاب</option><option value="العناية الطبيعية والجمال">العناية الطبيعية والجمال</option><option value="الملابس والمنتجات المستدامة">الملابس والمنتجات المستدامة</option><option value="رياضة">الأندية الرياضية ومراكز اللياقة</option><option value="متفرقات">أدوات الطهي والمطبخ</option></select></label>
+        <label class="visual-select"><span>▦</span><select id="homeType"><option value="">جميع الأقسام</option><option>متاجر</option><option value="مزارع">المزارع المحلية</option><option value="مخابز">مخابز صحية</option><option value="مطاعم ومقاهٍ">المطاعم والمقاهي الصحية</option><option>أسر منتجة</option><option>مكملات غذائية</option><option value="مراكز صحية وعلاجية">المراكز الصحية والعلاجية</option><option value="عطارة وأعشاب">العطارة والأعشاب</option><option value="العناية الطبيعية والجمال">العناية الطبيعية والجمال</option><option value="الملابس والمنتجات المستدامة">الملابس والمنتجات المستدامة</option><option value="رياضة">الأندية الرياضية ومراكز اللياقة</option><option value="متفرقات">أدوات الطهي والمطبخ</option><option value="العناية بالبشرة والشعر">العناية بالبشرة والشعر</option><option value="الملابس الطبيعية">الملابس الطبيعية</option><option value="متاجر إلكترونية">متاجر إلكترونية</option><option value="العطارة">العطارة</option></select></label>
         <button type="button" class="visual-search-submit" id="homeSearchButton" onclick="searchAll()">ابدأ البحث</button>
       </div>
       <div class="hero-tags">
@@ -1028,10 +1042,21 @@ main > #categories > .wrap > .bounty-picks-heading{
    <button type="button" onclick="openDirectoryCategory('عطارة وأعشاب')"><strong>العطارة والأعشاب</strong></button>
    <button type="button" onclick="openDirectoryCategory('العناية الطبيعية والجمال')"><strong>العناية الطبيعية والجمال</strong></button>
    <button type="button" onclick="openDirectoryCategory('الملابس والمنتجات المستدامة')"><strong>الملابس والمنتجات المستدامة</strong></button>
-   <button type="button" onclick="showPage('companiesPage')"><strong>شركات ومصنعو المنتجات الصحية</strong></button>
+   <button type="button" onclick="openDirectoryCategory('العناية بالبشرة والشعر')"><strong>العناية بالبشرة والشعر</strong></button>
+   <button type="button" onclick="openDirectoryCategory('الملابس الطبيعية')"><strong>الملابس الطبيعية</strong></button>
+   <button type="button" onclick="openDirectoryCategory('متاجر إلكترونية')"><strong>متاجر إلكترونية</strong></button>
+   <button type="button" onclick="openDirectoryCategory('العطارة')"><strong>العطارة</strong></button>
+   <button type="button" onclick="showPage('companiesPage')"><strong>شركات الغذاء والمنتجات الصحية</strong></button>
    <button type="button" onclick="openDirectoryCategory('مكملات غذائية')"><strong>المكملات الغذائية</strong></button>
   </div>
  </div>
+</section>
+
+<section class="visual-featured" id="featured">
+  <div class="wrap">
+    <div class="visual-section-title"><h2>متاجر مميزة في باونتي <span>♧</span></h2><a href="#directory" onclick="showPage('directory');return false">عرض جميع المتاجر ←</a></div>
+    <div class="visual-product-row" id="featuredListings"></div>
+  </div>
 </section>
 
 <section class="visual-categories bounty-picks-page" id="categories">
@@ -1071,15 +1096,6 @@ main > #categories > .wrap > .bounty-picks-heading{
  </div>
 </section>
 
-<section class="visual-new" id="visualNew">
-  <div class="wrap">
-    <div class="visual-section-title"><h2>جديدنا في باونتي <span>✧</span></h2><a href="#directory">عرض المزيد ←</a></div>
-    <div class="new-banner">
-      <div class="new-banner-copy"><span>✧</span><div><b>جديدنا في باونتي</b><small>أحدث المتاجر والمنتجات والمقالات</small></div></div>
-      <div class="new-mini-row" id="newListings"></div>
-    </div>
-  </div>
-</section>
 
 
 
@@ -1087,12 +1103,8 @@ main > #categories > .wrap > .bounty-picks-heading{
 
 
 
-<section class="visual-featured" id="featured">
-  <div class="wrap">
-    <div class="visual-section-title"><h2>متاجر مميزة في باونتي <span>♧</span></h2><a href="#directory">عرض جميع المتاجر ←</a></div>
-    <div class="visual-product-row" id="featuredListings"></div>
-  </div>
-</section>
+
+
 
 
 
@@ -1102,7 +1114,7 @@ main > #categories > .wrap > .bounty-picks-heading{
   <div class="directory-tools">
    <input id="directorySearch" type="search" placeholder="اسم منتج، متجر، كيتو..." oninput="renderListings()">
    <select id="regionFilter" onchange="renderListings()"><option value="">كل المناطق</option></select>
-   <select id="typeFilter" onchange="renderListings()"><option value="">كل التصنيفات</option><option>متاجر</option><option value="مزارع">المزارع المحلية</option><option value="مخابز">مخابز صحية</option><option value="مطاعم ومقاهٍ">المطاعم والمقاهي الصحية</option><option>أسر منتجة</option><option>مكملات غذائية</option><option value="مراكز صحية وعلاجية">المراكز الصحية والعلاجية</option><option value="عطارة وأعشاب">العطارة والأعشاب</option><option value="العناية الطبيعية والجمال">العناية الطبيعية والجمال</option><option value="الملابس والمنتجات المستدامة">الملابس والمنتجات المستدامة</option><option value="رياضة">الأندية الرياضية ومراكز اللياقة</option><option value="متفرقات">أدوات الطهي والمطبخ</option></select>
+   <select id="typeFilter" onchange="renderListings()"><option value="">كل التصنيفات</option><option>متاجر</option><option value="مزارع">المزارع المحلية</option><option value="مخابز">مخابز صحية</option><option value="مطاعم ومقاهٍ">المطاعم والمقاهي الصحية</option><option>أسر منتجة</option><option>مكملات غذائية</option><option value="مراكز صحية وعلاجية">المراكز الصحية والعلاجية</option><option value="عطارة وأعشاب">العطارة والأعشاب</option><option value="العناية الطبيعية والجمال">العناية الطبيعية والجمال</option><option value="الملابس والمنتجات المستدامة">الملابس والمنتجات المستدامة</option><option value="رياضة">الأندية الرياضية ومراكز اللياقة</option><option value="متفرقات">أدوات الطهي والمطبخ</option><option value="العناية بالبشرة والشعر">العناية بالبشرة والشعر</option><option value="الملابس الطبيعية">الملابس الطبيعية</option><option value="متاجر إلكترونية">متاجر إلكترونية</option><option value="العطارة">العطارة</option></select>
    <button class="reset" onclick="clearSearch()">مسح البحث</button>
   </div>
   <div class="results-meta"><span id="resultCount">الجهات المتاحة</span><span>اختر بطاقة لمعرفة التفاصيل</span></div>
@@ -1136,6 +1148,16 @@ main > #categories > .wrap > .bounty-picks-heading{
 <section class="page-hidden" id="communityPage"><div class="wrap bounty-public-page"><div class="section-head"><h1 class="section-title">اسأل مجتمع باونتي 💬</h1><p class="section-desc">ما لقيت منتجك؟ اسأل، ومجتمع باونتي يدلك وين تلقاه. الجميع يقدر يسأل ويجاوب.</p></div>
 <form id="communityQuestionForm" class="bounty-public-form"><input id="communityQuestion" maxlength="700" required placeholder="اكتب سؤالك هنا..."><button class="search-button" type="submit">إرسال السؤال</button></form>
 <div id="communityQuestions" class="bounty-community-list"><div class="empty">جارٍ تحميل الأسئلة...</div></div></div></section>
+
+<section class="visual-new" id="visualNew">
+  <div class="wrap">
+    <div class="visual-section-title"><h2>جديدنا في باونتي <span>✧</span></h2><a href="#directory" onclick="showPage('directory');return false">عرض المزيد ←</a></div>
+    <div class="new-banner">
+      <div class="new-banner-copy"><span>✧</span><div><b>جديدنا في باونتي</b><small>أحدث المتاجر والمنتجات والمقالات</small></div></div>
+      <div class="new-mini-row" id="newListings"></div>
+    </div>
+  </div>
+</section>
 <section class="page-hidden" id="recipesPage"><div class="wrap bounty-public-page"><div class="section-head"><h1 class="section-title">وصفات صحية 🥗</h1><p class="section-desc">وصفات وأفكار تناسب احتياجاتك الغذائية.</p></div>
 <form id="publicRecipeForm" class="bounty-public-form bounty-recipe-form"><input id="publicRecipeName" maxlength="180" required placeholder="اسم الوصفة"><input id="publicRecipeCategory" maxlength="100" required placeholder="التصنيف"><input id="publicRecipeSuitable" maxlength="160" placeholder="مناسبة لفئة (اختياري)"><textarea id="publicRecipeDescription" maxlength="1500" required placeholder="المكونات وطريقة التحضير"></textarea><button class="search-button" type="submit">إرسال الوصفة للاعتماد</button></form>
 <div id="publicRecipesList" class="bounty-recipe-grid"><div class="empty">جارٍ تحميل الوصفات...</div></div></div></section>
@@ -1147,6 +1169,15 @@ main > #categories > .wrap > .bounty-picks-heading{
  </div>
 </section>
 
+
+
+<section class="home-latest-articles page-hidden" id="homeLatestArticles">
+ <div class="wrap">
+  <div class="visual-section-title"><h2>آخر مقالات باونتي</h2><a href="#blog" onclick="showPage('blog');return false">عرض جميع المقالات ←</a></div>
+  <div class="home-article-links" id="homeArticleLinks"></div>
+ </div>
+</section>
+
 <section class="visual-promos" id="visualPromos">
   <div class="wrap promo-grid">
     <article class="promo-card promo-request">
@@ -1154,13 +1185,6 @@ main > #categories > .wrap > .bounty-picks-heading{
       <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=700&q=85" alt="تشكيلة متنوعة من المنتجات والأطعمة الصحية">
     </article>
   </div>
-</section>
-
-<section class="home-latest-articles page-hidden" id="homeLatestArticles">
- <div class="wrap">
-  <div class="visual-section-title"><h2>المدونة</h2><a href="#blog" onclick="showPage('blog');return false">عرض جميع المقالات ←</a></div>
-  <div class="home-article-links" id="homeArticleLinks"></div>
- </div>
 </section>
 <section class="stories-page page-hidden" id="storiesPage">
  <div class="wrap">
@@ -1577,7 +1601,7 @@ function renderBlogPosts(rows){
  if(!rows.length){grid.innerHTML='<div class="empty">لا توجد مقالات منشورة حاليًا.</div>';return;}
  grid.innerHTML=rows.map((post,index)=>{
   const cover=post.image_url?`<img src="${blogEscape(post.image_url)}" alt="${blogEscape(post.title)}" loading="lazy">`:`<span>${blogEscape(post.emoji||'🌿')}</span>`;
-  return `<article class="article"><div class="article-cover">${cover}</div><div class="article-content"><span class="article-tag">${blogEscape(post.category||'مقالات باونتي')} · ${Number(post.read_minutes)||3} دقائق قراءة</span><h3>${blogEscape(post.title)}</h3><p>${blogEscape(post.excerpt||'')}</p><button type="button" class="read-article-btn" data-article-index="${index}" aria-label="اقرأ مقتطف ${blogEscape(post.title)}">اقرأ المقتطف ←</button></div></article>`;
+  return `<article class="article"><div class="article-cover">${cover}</div><div class="article-content"><span class="article-tag">${blogEscape(post.category||'مقالات باونتي')}</span><h3>${blogEscape(post.title)}</h3><p>${blogEscape(post.excerpt||'')}</p><button type="button" class="read-article-btn" data-article-index="${index}" aria-label="اقرأ مقتطف ${blogEscape(post.title)}">اقرأ المقتطف ←</button></div></article>`;
  }).join('');
 }
 async function loadBlogPosts(){
@@ -1779,212 +1803,62 @@ function showBountyPickDetails(id){
 }
 function closeBountyPickDetails(){document.getElementById('bountyPickModal')?.classList.remove('open');}
 
-function showPage(page){
- if(page!=='listingDetail')currentBountyPage=page;
- closeSideMenu();
- const main=document.querySelector('main');
- if(!main)return;
- const sections=[...main.querySelectorAll(':scope > section')];
- sections.forEach(section=>section.classList.add('page-hidden'));
- const show=(id)=>{const el=document.getElementById(id);if(el)el.classList.remove('page-hidden');};
- if(page==='home'){
-  ['homeHero','mainSectionsNav','regions','directoryCategories','categories','featured','visualNew','homeStoriesSection','visualPromos'].forEach(show);
-  if(typeof renderStories==='function')renderStories();
- }else if(page==='categories'){
-  show('categories');
-  renderBountyPicks();
-  loadBountyPicks();
- }else if(page==='storeOptions'){
-  show('storeOptions');
- }else if(page==='featured'){
-  show('featured');
-  }else if(page==='addActivitySection'){
-  show('addActivitySection');
- }else if(page==='contactPage'){
-  show('contactPage');
- }else if(page==='regions'){
-  show('regions');
- }else if(page==='directory'){
-  show('directory');
-  loadActivities();
- }else if(page==='blog'){
-  show('blog');
- }else if(page==='about'){
-  show('about');
- }else if(page==='listingDetail'){
-  show('listingDetailPage');
- }
- document.querySelectorAll('.side-drawer a').forEach(a=>{
-  a.classList.toggle('active',a.getAttribute('href')==='#'+page);
- });
- const footer=document.querySelector('footer');
- if(footer)footer.style.display=(page==='home')?'block':'none';
- window.scrollTo({top:0,behavior:'instant'});
+
+function bountyGoBack(){
+ const visiblePage=[...document.querySelectorAll('main > section')].find(section=>!section.classList.contains('page-hidden'));
+ if(window.history.length>1 && visiblePage && visiblePage.id!=='homeHero'){
+   // داخل الموقع نرجع للواجهة الرئيسية بشكل مضمون بدلاً من مغادرة الموقع.
+   showPage('home');
+ }else if(window.history.length>1){window.history.back();}
+ else{showPage('home');}
 }
 
-document.getElementById('menuToggle')?.addEventListener('click',openSideMenu);
-
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
-const homeSearchInput=document.getElementById('mainSearch');
-if(homeSearchInput)homeSearchInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchAll();}});
-const homeSearchButton=document.getElementById('homeSearchButton');
-if(homeSearchButton)homeSearchButton.addEventListener('click',e=>{e.preventDefault();searchAll();});
-setupRegions();
-renderListings();
-renderBountyPicks();
-showPage('home');
-loadBountyPicks();
-subscribeToActivityChanges();
-loadActivities();
-loadBlogPosts();
-</script>
-
-<style>
-.bounty-pick-image-placeholder{width:100%;height:100%;min-height:220px;display:grid;place-items:center;background:#edf4ec;color:#17634f;font-size:58px}
-.bounty-picks-filters{flex-wrap:wrap}
-#bountyPickModal .listing-detail-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-#bountyPickModal .listing-detail-links a{display:inline-flex;padding:10px 14px;border-radius:12px;background:#eef5ef;color:#07553f;text-decoration:none;font-weight:700}
-</style>
-
-<style>
-/* أزرار التنقل بين صفحات باونتي */
-.page-navigation{position:fixed;bottom:18px;right:18px;z-index:99990;display:none;gap:9px;align-items:center}
-.page-navigation button{border:0;border-radius:12px;min-height:46px;padding:10px 16px;background:#176b58;color:#fff;font-family:inherit;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(18,75,62,.2)}
-.page-navigation button:hover{background:#0e5545}
-.page-navigation .page-back{background:#985a78}
-@media(max-width:580px){.page-navigation{right:10px;bottom:12px;left:10px;justify-content:center}.page-navigation button{flex:1;max-width:180px}}
-</style>
-<script>
-(function(){
- const nav=document.createElement('div');
- nav.className='page-navigation';
- nav.innerHTML='<button type="button" class="page-back" aria-label="الرجوع للمكان السابق"><span aria-hidden="true">→</span><b>رجوع</b></button><button type="button" class="page-home" aria-label="العودة إلى الرئيسية"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>';
- document.body.appendChild(nav);
- const originalShowPage=window.showPage;
- const pageHistory=[];
- const scrollPositions={home:window.scrollY||0};
- let activePage='home';
- let restoring=false;
- function savePosition(page){scrollPositions[page]=window.scrollY||0;}
- function restorePosition(page){
-   const y=scrollPositions[page]||0;
-   requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}));
- }
- window.showPage=function(page){
-   if(!page) return originalShowPage(page);
-   if(!restoring && page!==activePage){
-     savePosition(activePage);
-     pageHistory.push({page:activePage,scrollY:scrollPositions[activePage]||0});
-   }
-   originalShowPage(page);
-   activePage=page;
-   nav.style.display=(page==='home')?'none':'flex';
- };
- nav.querySelector('.page-back').addEventListener('click',function(){
-   const previous=pageHistory.pop();
-   if(!previous){restoring=true;originalShowPage('home');activePage='home';nav.style.display='none';restorePosition('home');restoring=false;return;}
-   restoring=true;
-   originalShowPage(previous.page);
-   activePage=previous.page;
-   nav.style.display=(activePage==='home')?'none':'flex';
-   requestAnimationFrame(()=>window.scrollTo({top:previous.scrollY,behavior:'instant'}));
-   restoring=false;
- });
- nav.querySelector('.page-home').addEventListener('click',function(){
-   savePosition(activePage);
-   restoring=true;
-   originalShowPage('home');
-   activePage='home';
-   nav.style.display='none';
-   restorePosition('home');
-   pageHistory.length=0;
-   restoring=false;
- });
- window.addEventListener('scroll',()=>{if(activePage==='home')savePosition('home');},{passive:true});
-})();
-
-/* ===== تجربة اختيارات باونتي والقصص والمدونة ===== */
-let activeBountyPickMode='stores';
-let activeBountyStoreName='';
-function bountyPickMetaPublic(item){
- const cls=Array.isArray(item.classifications)?item.classifications:[];
- return {kind:(cls.includes('__kind:store')||normalizeSearchText(item.name||'').includes('حلزونه'))?'store':'product',storeName:(cls.find(v=>String(v).startsWith('__store:'))||'').slice(8),clean:cls.filter(v=>!String(v).startsWith('__')&&v!=='غير عضوي'&&v!=='لا يتبع نظام الطيبات')};
-}
-function setBountyPickMode(mode,button){
- activeBountyPickMode=mode;activeBountyStoreName='';activeBountyPickFilter='all';
- document.querySelectorAll('.bounty-pick-modes button').forEach(b=>b.classList.toggle('active',b===button));
- const filters=document.getElementById('bountyProductFilters');if(filters)filters.style.setProperty('display',mode==='products'?'flex':'none','important');
- document.querySelectorAll('.bounty-picks-filters button').forEach(b=>b.classList.toggle('active',b.dataset.pickFilter==='all'));
- renderBountyPicks();
-}
-function filterBountyPicks(filter,button){
- activeBountyPickFilter=filter;activeBountyPickMode='products';activeBountyStoreName='';
- document.querySelectorAll('.bounty-pick-modes button').forEach((b,i)=>b.classList.toggle('active',i===1));
- document.getElementById('bountyProductFilters').style.setProperty('display','flex','important');
- document.querySelectorAll('.bounty-picks-filters button').forEach(btn=>btn.classList.toggle('active',btn===button));
- renderBountyPicks();
-}
-function showProductsForStore(name){
- activeBountyPickMode='products';activeBountyPickFilter='all';activeBountyStoreName=name;
- document.querySelectorAll('.bounty-pick-modes button').forEach((b,i)=>b.classList.toggle('active',i===1));
- document.getElementById('bountyProductFilters').style.setProperty('display','flex','important');
- document.querySelectorAll('.bounty-picks-filters button').forEach(btn=>btn.classList.toggle('active',btn.dataset.pickFilter==='all'));
- renderBountyPicks();showPage('categories');
- const heading=document.querySelector('.bounty-picks-heading h2');if(heading)heading.textContent=`المنتجات المختارة من متجر ${name}`;
-}
-function renderBountyPicks(){
- const grid=document.getElementById('bountyPicksGrid');if(!grid)return;
- const rows=bountyPickRows.filter(item=>{
-  const meta=bountyPickMetaPublic(item);
-  if(activeBountyPickMode==='stores')return meta.kind==='store';
-  if(meta.kind==='store')return false;
-  const storeOk=!activeBountyStoreName||meta.storeName===activeBountyStoreName;
-  const filterOk=activeBountyPickFilter==='all'||meta.clean.includes(activeBountyPickFilter);
-  return storeOk&&filterOk;
- });
- if(!rows.length){grid.innerHTML=`<div class="bounty-picks-empty">${activeBountyPickMode==='stores'?'لا توجد متاجر مختارة مضافة حاليًا.':'لا توجد منتجات مختارة ضمن هذا التصنيف حاليًا.'}</div>`;return;}
- grid.innerHTML=rows.map(item=>{
-  const meta=bountyPickMetaPublic(item);
-  const tags=meta.clean.map(tag=>`<span>${escapeHTML(tag)}</span>`).join('');
-  const image=item.image_url?`<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(item.name)}" loading="lazy">`:'<div class="bounty-pick-image-placeholder">🌿</div>';
-  if(meta.kind==='store')return `<article class="bounty-pick-card bounty-store-card">${image}<div class="pick-copy">${bountyBadgeMarkup(item.badge)}<h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description||'')}</p><button type="button" onclick="showBountyPickDetails('${String(item.id).replace(/[^a-zA-Z0-9-]/g,'')}')">لماذا اخترناه؟</button><a class="store-products-link" href="#categories" onclick="showProductsForStore(${JSON.stringify(item.name).replace(/"/g,'&quot;')});return false">شاهد المنتجات المختارة ←</a></div></article>`;
-  return `<article class="bounty-pick-card">${image}<div class="pick-copy">${bountyBadgeMarkup(item.badge)}<h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description||'')}</p>${tags?`<div class="pick-tags">${tags}</div>`:''}${meta.storeName?`<small class="pick-store-name">المتجر: ${escapeHTML(meta.storeName)}</small>`:''}<button type="button" onclick="showBountyPickDetails('${String(item.id).replace(/[^a-zA-Z0-9-]/g,'')}')">لماذا اخترناه؟</button></div></article>`;
- }).join('');
-}
-function renderRegionCards(){
- const grid=document.getElementById('regionGrid');if(!grid)return;
- grid.innerHTML=REGIONS.map(r=>{
-  const name=r.name,count=listings.filter(x=>activityRegionName(x)===name).length;
-  const safe=escapeHTML(name).replace(/'/g,'&#39;');
-  return `<button class="region-card ${count?'active':''}" type="button" onclick="${count?`openRegion('${safe}',true)`:'openAddActivity()'}"><strong>${escapeHTML(name)}</strong><small>${count?`يوجد ${count} جهة في الدليل`:'ترقبونا قريبًا'}</small><b>${count?'استكشف الدليل ←':'أضف أول نشاط ←'}</b></button>`;
- }).join('');
-}
 function showPage(page){
  if(page!=='listingDetail')currentBountyPage=page;
  closeSideMenu();
  const main=document.querySelector('main');if(!main)return;
  [...main.querySelectorAll(':scope > section')].forEach(section=>section.classList.add('page-hidden'));
  const show=id=>document.getElementById(id)?.classList.remove('page-hidden');
- if(page==='home'){['homeHero','mainSectionsNav','directoryCategories','featured','categories','communityPage','visualNew','recipesPage','visualPromos','homeLatestArticles'].forEach(show); if(typeof renderStories==='function')renderStories();}
- else if(page==='categories'){show('categories');renderBountyPicks();loadBountyPicks();}
- else if(page==='storiesPage'){show('storiesPage');renderStories();}
- else if(page==='blog'){show('blog');renderBlogPosts(bountyBlogPosts.filter(p=>!(p.category||'').includes('قصص باونتي')));}
- else if(page==='articleDetailPage'){show('articleDetailPage');}
- else if(page==='storeOptions')show('storeOptions');
+ if(page==='home'){
+  ['homeHero','mainSectionsNav','regions','directoryCategories','categories','featured','visualNew','communityPage','recipesPage','homeLatestArticles','visualPromos'].forEach(show);
+  if(typeof renderStories==='function')renderStories();
+  if(typeof loadCommunityQuestions==='function')loadCommunityQuestions();
+  if(typeof loadPublicRecipes==='function')loadPublicRecipes();
+  if(typeof loadBlogPosts==='function')loadBlogPosts();
+ }else if(page==='directoryCategories'||page==='directory'){
+  show('directory'); if(typeof loadActivities==='function')loadActivities();
+ }else if(page==='categories'){
+  show('categories');renderBountyPicks();loadBountyPicks();
+ }else if(page==='communityPage'){
+  show('communityPage');loadCommunityQuestions();
+ }else if(page==='recipesPage'){
+  show('recipesPage');loadPublicRecipes();
+ }else if(page==='companiesPage'){
+  show('companiesPage');loadTrustedCompanies();
+ }else if(page==='storiesPage'){
+  show('storiesPage');renderStories();
+ }else if(page==='blog'){
+  show('blog');renderBlogPosts(bountyBlogPosts.filter(p=>!(p.category||'').includes('قصص باونتي')));
+ }else if(page==='articleDetailPage'){
+  show('articleDetailPage');
+ }else if(page==='storeOptions')show('storeOptions');
  else if(page==='featured')show('featured');
+ else if(page==='visualNew')show('visualNew');
+ else if(page==='visualPromos')show('visualPromos');
+ else if(page==='homeLatestArticles')show('homeLatestArticles');
  else if(page==='addActivitySection')show('addActivitySection');
  else if(page==='contactPage')show('contactPage');
  else if(page==='regions')show('regions');
- else if(page==='directory')show('directory');
  else if(page==='about')show('about');
  else if(page==='listingDetail')show('listingDetailPage');
+ else {['homeHero','mainSectionsNav','directoryCategories','categories','featured','visualNew','blog','visualPromos'].forEach(show);}
  document.querySelectorAll('.side-drawer a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+page));
  const footer=document.querySelector('footer');if(footer)footer.style.display=page==='home'?'block':'none';
  window.scrollTo({top:0,behavior:'instant'});
 }
 function renderArticleCard(post,index){
  const cover=post.image_url?`<img src="${blogEscape(post.image_url)}" alt="${blogEscape(post.title)}" loading="lazy">`:'';
- return `<article class="article"><div class="article-cover">${cover}</div><div class="article-content"><span class="article-tag">${blogEscape(post.category||'مقالات باونتي')} · ${Number(post.read_minutes)||3} دقائق قراءة</span><h3>${blogEscape(post.title)}</h3><p>${blogEscape(post.excerpt||'')}</p><button type="button" class="read-article-btn" onclick="openFullArticle(${index})">اقرأ المزيد ←</button></div></article>`;
+ return `<article class="article"><div class="article-cover">${cover}</div><div class="article-content"><span class="article-tag">${blogEscape(post.category||'مقالات باونتي')}</span><h3>${blogEscape(post.title)}</h3><p>${blogEscape(post.excerpt||'')}</p><button type="button" class="read-article-btn" onclick="openFullArticle(${index})">اقرأ المزيد ←</button></div></article>`;
 }
 function renderBlogPosts(rows){
  const grid=document.getElementById('blogGrid');if(!grid)return;
@@ -2010,7 +1884,7 @@ function openFullArticle(index){
  articleReturnPage=(currentBountyPage==='storiesPage')?'storiesPage':'blog';
  const post=bountyBlogPosts[Number(index)];if(!post)return;
  const box=document.getElementById('articleFullContent');if(!box)return;
- box.innerHTML=`${post.image_url?`<img class="article-full-image" src="${blogEscape(post.image_url)}" alt="${blogEscape(post.title)}">`:''}<span class="article-tag">${blogEscape(post.category||'مقالات باونتي')} · ${Number(post.read_minutes)||3} دقائق قراءة</span><h1>${blogEscape(post.title)}</h1><p class="article-full-excerpt">${blogEscape(post.excerpt||'')}</p><div class="article-full-text">${blogEscape(post.content||post.excerpt||'').replace(/\n/g,'<br>')}</div>`;
+ box.innerHTML=`${post.image_url?`<img class="article-full-image" src="${blogEscape(post.image_url)}" alt="${blogEscape(post.title)}">`:''}<span class="article-tag">${blogEscape(post.category||'مقالات باونتي')}</span><h1>${blogEscape(post.title)}</h1><p class="article-full-excerpt">${blogEscape(post.excerpt||'')}</p><div class="article-full-text">${blogEscape(post.content||post.excerpt||'').replace(/\n/g,'<br>')}</div>`;
  showPage('articleDetailPage');
 }
 function readArticle(index){openFullArticle(index);}
@@ -2019,15 +1893,13 @@ async function loadBlogPosts(){
  try{
   const {data,error}=await supabaseClient.from('blog_posts').select('*').eq('status','published').order('created_at',{ascending:false});
   if(error)throw error;
-  bountyBlogPosts=(data||[]).map(p=>({...p,title:p.title||'محتوى من باونتي',excerpt:p.excerpt||'',content:p.content||p.excerpt||'',category:p.category||'مقالات باونتي',read_minutes:Number(p.read_minutes)||3,image_url:p.image_url||''}));
-  const orig=articles.map((a,i)=>({title:a.title,excerpt:['نظرة تمهيدية على فكرة النظام والمنتجات المناسبة له.','إرشادات مبسطة لقراءة المكونات والقيم الغذائية.','معلومات تساعدك على اختيار زيت الزيتون وحفظه.'][i],content:a.text,category:['أنظمة غذائية','دليل المنتجات','اختيارات واعية'][i],read_minutes:[4,3,3][i],image_url:''}));
-  const titles=new Set(bountyBlogPosts.map(p=>normalizeSearchText(p.title)));
-  bountyBlogPosts=[...orig.filter(p=>!titles.has(normalizeSearchText(p.title))),...bountyBlogPosts];
+  const removedTitles=['ما هو نظام الكيتو؟ وما المنتجات التي يبحث عنها متبعوه؟','كيف تقرأ بطاقة المنتج الغذائي؟','من أين أبدأ عند اختيار زيت الزيتون؟'];
+  bountyBlogPosts=(data||[]).filter(p=>!removedTitles.includes(String(p.title||'').trim())).map(p=>({...p,title:p.title||'محتوى من باونتي',excerpt:p.excerpt||'',content:p.content||p.excerpt||'',category:p.category||'مقالات باونتي',read_minutes:Number(p.read_minutes)||3,image_url:p.image_url||''}));
   renderBlogPosts(bountyBlogPosts);
  }catch(error){
   console.warn('تعذر تحميل المقالات:',error);
-  bountyBlogPosts=articles.map((a,i)=>({title:a.title,excerpt:['نظرة تمهيدية على فكرة النظام والمنتجات المناسبة له.','إرشادات مبسطة لقراءة المكونات والقيم الغذائية.','معلومات تساعدك على اختيار زيت الزيتون وحفظه.'][i],content:a.text,category:['أنظمة غذائية','دليل المنتجات','اختيارات واعية'][i],read_minutes:[4,3,3][i]}));
-  renderBlogPosts(bountyBlogPosts);
+  bountyBlogPosts=[];
+  renderBlogPosts([]);
  }
 }
 document.addEventListener('click',function(event){
@@ -2040,7 +1912,7 @@ loadBlogPosts();
 loadBountyPicks();
 showPage('home');
 // Bounty public pages: companies, recipes, and open community Q&A.
-function bountyBadgeMarkup(value){const labels={'featured_product':'⭐ منتج مميز','featured_store':'⭐ متجر مميز','mixed_store':'⚠️ متجر مختلط','under_review':'🔄 جاري التقييم'};return value&&labels[value]?`<span class="bounty-badge">${labels[value]}</span>`:'';}
+function bountyBadgeMarkup(value){const labels={'featured_product':'⭐ منتج مميز','featured_store':'⭐ متجر مميز','trusted_store':'✓ متجر معتمد','mixed_store':'⚠️ متجر مختلط','under_review':'🔄 جاري التقييم'};return value&&labels[value]?`<span class="bounty-badge">${labels[value]}</span>`:'';}
 async function loadTrustedCompanies(){const box=document.getElementById('trustedCompaniesList');if(!box||!supabaseClient)return;try{const {data:companies,error}=await supabaseClient.from('bounty_trusted_companies').select('*').eq('status','published').order('created_at',{ascending:false});if(error)throw error;const {data:products,error:pe}=await supabaseClient.from('bounty_company_products').select('*').order('created_at',{ascending:true});if(pe)throw pe;box.innerHTML=(companies||[]).length?(companies||[]).map(c=>{const rows=(products||[]).filter(p=>String(p.company_id)===String(c.id));return `<article class="trusted-company-card">${c.image_url?`<img src="${escapeHTML(c.image_url)}" alt="${escapeHTML(c.name)}" style="max-width:180px;max-height:110px;object-fit:contain">`:''}${bountyBadgeMarkup(c.badge)}<h3>${escapeHTML(c.name)}</h3><p>${escapeHTML(c.description||'')}</p>${c.website?`<a href="${escapeHTML(c.website)}" target="_blank" rel="noopener">الموقع الإلكتروني</a>`:''}${c.city?`<p>مدينة المقر: ${escapeHTML(c.city)}</p>`:''}${c.points_of_sale?`<p>نقاط البيع: ${escapeHTML(c.points_of_sale)}</p>`:''}<div class="trusted-company-products">${rows.map(p=>`<div class="trusted-company-product">${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`:''}${bountyBadgeMarkup(p.badge)}<strong>${escapeHTML(p.name)}</strong></div>`).join('')}</div></article>`}).join(''):'<div class="empty">لا توجد شركات منشورة حاليًا.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الشركات حاليًا.</div>';}}
 async function loadPublicRecipes(){const box=document.getElementById('publicRecipesList');if(!box||!supabaseClient)return;try{const {data,error}=await supabaseClient.from('bounty_recipes').select('*').eq('status','approved').order('created_at',{ascending:false});if(error)throw error;box.innerHTML=(data||[]).length?(data||[]).map(r=>`<article class="public-recipe-card"><h3>${escapeHTML(r.name)}</h3><small>${escapeHTML(r.category||'')}</small>${r.suitable_for?`<p>مناسبة لفئة: ${escapeHTML(r.suitable_for)}</p>`:''}<p>${escapeHTML(r.description||'')}</p></article>`).join(''):'<div class="empty">لا توجد وصفات منشورة حاليًا.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الوصفات حاليًا.</div>';}}
 async function loadCommunityQuestions(){const box=document.getElementById('communityQuestions');if(!box||!supabaseClient)return;try{const {data:qs,error}=await supabaseClient.from('bounty_community_posts').select('*').eq('status','published').order('created_at',{ascending:false});if(error)throw error;const {data:answers,error:ae}=await supabaseClient.from('bounty_community_answers').select('*').order('created_at',{ascending:true});if(ae)throw ae;box.innerHTML=(qs||[]).length?(qs||[]).map(q=>{const replies=(answers||[]).filter(a=>String(a.post_id)===String(q.id));return `<article class="community-question"><p><strong>${escapeHTML(q.question)}</strong></p>${replies.map(a=>`<div class="community-answer">${escapeHTML(a.answer)}</div>`).join('')}<form class="community-answer-form" onsubmit="submitCommunityAnswer(event,'${String(q.id).replace(/[^a-zA-Z0-9-]/g,'')}')"><input name="answer" required maxlength="700" placeholder="اكتب إجابتك ليستفيد الجميع"><button class="search-button" type="submit">إضافة إجابة</button></form></article>`}).join(''):'<div class="empty">لا توجد أسئلة حتى الآن. ابدئي بطرح أول سؤال.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الأسئلة والإجابات. تأكدي من تشغيل تحديث قاعدة البيانات.</div>';}}
@@ -2448,4 +2320,10 @@ a:active,button:active,.visual-category:active,.visual-product:active,.listing:a
 .contact-social>span:nth-child(2){display:flex;flex-direction:column;min-width:0}.contact-social b{font-size:14px;color:#174b3a}.contact-social small{font-size:11px;color:#829087;overflow-wrap:anywhere}.contact-social i{margin-right:auto;color:#9aaa9f;font-style:normal;font-size:18px}
 .contact-social.instagram .contact-social-icon{background:#f9edf2;color:#a44c77}.contact-social.tiktok .contact-social-icon{background:#f0eff3;color:#25232a}.contact-social.whatsapp .contact-social-icon{background:#e9f5ed;color:#16834d}.contact-social.email .contact-social-icon{background:#eef2f8;color:#52729a}
 @media(max-width:650px){.contact-page-section{padding:28px 0 48px!important}.contact-redesign{padding:20px!important;border-radius:19px!important}.contact-welcome{align-items:flex-start;gap:12px}.contact-welcome-icon{width:48px;height:48px;flex-basis:48px;border-radius:14px;font-size:24px}.contact-welcome h3{font-size:19px}.contact-welcome p{font-size:13px}.contact-message-form textarea{min-height:200px}.contact-send-button{width:100%;align-self:stretch}.contact-social-grid{grid-template-columns:1fr}.contact-social-title{align-items:flex-start;flex-direction:column;gap:2px}}
+</style>
+
+<style>
+/* تصنيفات الدليل نصية فقط كما طُلب */
+.restored-category-grid button img{display:none!important;width:0!important;height:0!important}
+.restored-category-grid button{display:flex!important;flex-direction:row!important;align-items:center!important;min-height:64px!important;height:auto!important;padding:14px 18px!important}
 </style>
