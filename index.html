@@ -945,10 +945,7 @@ main > #categories > .wrap > .bounty-picks-heading{
         <a href="mailto:bounty.ksa@outlook.com" aria-label="البريد الإلكتروني" title="البريد الإلكتروني"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></a>
       </div>
       <a class="brand brand-center" href="#home" aria-label="باونتي الرئيسية" onclick="showPage('home');return false">
-        <span class="brand-square">
-          <img src="images/logo.png" alt="Bounty باونتي - دليلك للحياة الصحية" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-          <span class="brand-square-fallback" hidden><b>B</b><small>باونتي</small></span>
-        </span>
+        <img src="images/logo.png" alt="Bounty باونتي - دليلك للحياة الصحية">
       </a>
     </div>
   </div>
@@ -1251,6 +1248,13 @@ main > #categories > .wrap > .bounty-picks-heading{
   <img id="bountyPickModalImage" alt="" style="width:100%;max-height:280px;object-fit:cover;border-radius:16px;margin:12px 0">
   <p id="bountyPickModalDescription" style="color:var(--muted);line-height:1.9"></p>
   <div id="bountyPickModalLinks" class="listing-detail-links"></div>
+ </div>
+</div>
+
+<div class="modal trusted-company-modal" id="trustedCompanyModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="trustedCompanyModalTitle">
+ <div class="modal-box trusted-company-modal-box">
+  <div class="modal-head"><h3 id="trustedCompanyModalTitle">تفاصيل الشركة أو المتجر</h3><button class="close" type="button" data-close-trusted-company aria-label="إغلاق">✕</button></div>
+  <div id="trustedCompanyModalContent"></div>
  </div>
 </div>
 </main>
@@ -1918,7 +1922,80 @@ loadBountyPicks();
 showPage('home');
 // Bounty public pages: companies, recipes, and open community Q&A.
 function bountyBadgeMarkup(value){const labels={'featured_product':'⭐ منتج مميز','featured_store':'⭐ متجر مميز','trusted_store':'✓ متجر معتمد','mixed_store':'⚠️ متجر مختلط','under_review':'🔄 جاري التقييم'};return value&&labels[value]?`<span class="bounty-badge">${labels[value]}</span>`:'';}
-async function loadTrustedCompanies(){const box=document.getElementById('trustedCompaniesList');if(!box||!supabaseClient)return;try{const {data:companies,error}=await supabaseClient.from('bounty_trusted_companies').select('*').eq('status','published').order('created_at',{ascending:false});if(error)throw error;const {data:products,error:pe}=await supabaseClient.from('bounty_company_products').select('*').order('created_at',{ascending:true});if(pe)throw pe;box.innerHTML=(companies||[]).length?(companies||[]).map(c=>{const rows=(products||[]).filter(p=>String(p.company_id)===String(c.id));return `<article class="trusted-company-card">${c.image_url?`<img src="${escapeHTML(c.image_url)}" alt="${escapeHTML(c.name)}" style="max-width:180px;max-height:110px;object-fit:contain">`:''}${bountyBadgeMarkup(c.badge)}<h3>${escapeHTML(c.name)}</h3><p>${escapeHTML(c.description||'')}</p>${c.website?`<a href="${escapeHTML(c.website)}" target="_blank" rel="noopener">الموقع الإلكتروني</a>`:''}${c.city?`<p>مدينة المقر: ${escapeHTML(c.city)}</p>`:''}${c.points_of_sale?`<p>نقاط البيع: ${escapeHTML(c.points_of_sale)}</p>`:''}<div class="trusted-company-products">${rows.map(p=>`<div class="trusted-company-product">${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`:''}${bountyBadgeMarkup(p.badge)}<strong>${escapeHTML(p.name)}</strong></div>`).join('')}</div></article>`}).join(''):'<div class="empty">لا توجد شركات منشورة حاليًا.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الشركات حاليًا.</div>';}}
+
+let bountyTrustedCompaniesCache = [];
+let bountyTrustedCompanyProductsCache = [];
+
+function openTrustedCompanyDetails(companyId){
+ const company = bountyTrustedCompaniesCache.find(c => String(c.id) === String(companyId));
+ if(!company) return;
+ const products = bountyTrustedCompanyProductsCache.filter(p => String(p.company_id) === String(company.id));
+ const modal = document.getElementById('trustedCompanyModal');
+ const content = document.getElementById('trustedCompanyModalContent');
+ if(!modal || !content) return;
+ content.innerHTML = `
+  <div class="trusted-company-detail-head">
+   ${company.image_url ? `<img class="trusted-company-detail-image" src="${escapeHTML(company.image_url)}" alt="${escapeHTML(company.name)}">` : `<div class="trusted-company-detail-placeholder">🌿</div>`}
+   <div class="trusted-company-detail-title">${bountyBadgeMarkup(company.badge)}<h2>${escapeHTML(company.name)}</h2></div>
+  </div>
+  ${company.description ? `<p class="trusted-company-detail-description">${escapeHTML(company.description)}</p>` : ''}
+  ${company.city ? `<p><strong>مدينة المقر:</strong> ${escapeHTML(company.city)}</p>` : ''}
+  ${company.points_of_sale ? `<p><strong>نقاط البيع:</strong> ${escapeHTML(company.points_of_sale)}</p>` : ''}
+  ${company.website ? `<p><a class="trusted-company-website" href="${escapeHTML(company.website)}" target="_blank" rel="noopener noreferrer">زيارة الموقع الإلكتروني ↗</a></p>` : ''}
+  <h3 class="trusted-company-products-title">المنتجات</h3>
+  ${products.length ? `<div class="trusted-company-detail-products">${products.map(p => `
+   <article class="trusted-company-detail-product">
+    ${p.image_url ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">` : `<div class="trusted-product-placeholder">🌱</div>`}
+    ${bountyBadgeMarkup(p.badge)}
+    <strong>${escapeHTML(p.name)}</strong>
+   </article>`).join('')}</div>` : '<p class="empty">لا توجد منتجات مضافة لهذه الشركة حاليًا.</p>'}
+ `;
+ modal.classList.add('open');
+ modal.setAttribute('aria-hidden','false');
+ document.body.classList.add('modal-open');
+}
+function closeTrustedCompanyDetails(){
+ const modal = document.getElementById('trustedCompanyModal');
+ if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
+ document.body.classList.remove('modal-open');
+}
+async function loadTrustedCompanies(){
+ const box=document.getElementById('trustedCompaniesList');
+ if(!box||!supabaseClient)return;
+ try{
+  const {data:companies,error}=await supabaseClient.from('bounty_trusted_companies').select('*').eq('status','published').order('created_at',{ascending:false});
+  if(error)throw error;
+  const {data:products,error:pe}=await supabaseClient.from('bounty_company_products').select('*').order('created_at',{ascending:true});
+  if(pe)throw pe;
+  bountyTrustedCompaniesCache=companies||[];
+  bountyTrustedCompanyProductsCache=products||[];
+  box.innerHTML=bountyTrustedCompaniesCache.length?bountyTrustedCompaniesCache.map(c=>`
+   <article class="trusted-company-card trusted-company-clickable" data-company-id="${escapeHTML(String(c.id))}" role="button" tabindex="0" aria-label="عرض تفاصيل ${escapeHTML(c.name)}">
+    <div class="trusted-company-card-top">
+     ${c.image_url?`<img class="trusted-company-card-image" src="${escapeHTML(c.image_url)}" alt="${escapeHTML(c.name)}" loading="lazy">`:`<div class="trusted-company-card-placeholder">🌿</div>`}
+     <div class="trusted-company-card-title">${bountyBadgeMarkup(c.badge)}<h3>${escapeHTML(c.name)}</h3></div>
+    </div>
+    <p>${escapeHTML(c.description||'')}</p>
+    ${c.city?`<small>مدينة المقر: ${escapeHTML(c.city)}</small>`:''}
+    <span class="trusted-company-open">عرض التفاصيل ←</span>
+   </article>`).join(''):'<div class="empty">لا توجد شركات منشورة حاليًا.</div>';
+ }catch(e){
+  console.error(e);
+  box.innerHTML='<div class="empty">تعذر تحميل الشركات حاليًا.</div>';
+ }
+}
+document.addEventListener('click',function(event){
+ const card=event.target.closest('.trusted-company-clickable');
+ if(card && !event.target.closest('a')) openTrustedCompanyDetails(card.dataset.companyId);
+ if(event.target.closest('[data-close-trusted-company]')) closeTrustedCompanyDetails();
+});
+document.addEventListener('keydown',function(event){
+ if((event.key==='Enter'||event.key===' ') && event.target.matches('.trusted-company-clickable')){
+  event.preventDefault();openTrustedCompanyDetails(event.target.dataset.companyId);
+ }
+ if(event.key==='Escape') closeTrustedCompanyDetails();
+});
+
 async function loadPublicRecipes(){const box=document.getElementById('publicRecipesList');if(!box||!supabaseClient)return;try{const {data,error}=await supabaseClient.from('bounty_recipes').select('*').eq('status','approved').order('created_at',{ascending:false});if(error)throw error;box.innerHTML=(data||[]).length?(data||[]).map(r=>`<article class="public-recipe-card"><h3>${escapeHTML(r.name)}</h3><small>${escapeHTML(r.category||'')}</small>${r.suitable_for?`<p>مناسبة لفئة: ${escapeHTML(r.suitable_for)}</p>`:''}<p>${escapeHTML(r.description||'')}</p></article>`).join(''):'<div class="empty">لا توجد وصفات منشورة حاليًا.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الوصفات حاليًا.</div>';}}
 async function loadCommunityQuestions(){const box=document.getElementById('communityQuestions');if(!box||!supabaseClient)return;try{const {data:qs,error}=await supabaseClient.from('bounty_community_posts').select('*').eq('status','published').order('created_at',{ascending:false});if(error)throw error;const {data:answers,error:ae}=await supabaseClient.from('bounty_community_answers').select('*').order('created_at',{ascending:true});if(ae)throw ae;box.innerHTML=(qs||[]).length?(qs||[]).map(q=>{const replies=(answers||[]).filter(a=>String(a.post_id)===String(q.id));return `<article class="community-question"><p><strong>${escapeHTML(q.question)}</strong></p>${replies.map(a=>`<div class="community-answer">${escapeHTML(a.answer)}</div>`).join('')}<form class="community-answer-form" onsubmit="submitCommunityAnswer(event,'${String(q.id).replace(/[^a-zA-Z0-9-]/g,'')}')"><input name="answer" required maxlength="700" placeholder="اكتب إجابتك ليستفيد الجميع"><button class="search-button" type="submit">إضافة إجابة</button></form></article>`}).join(''):'<div class="empty">لا توجد أسئلة حتى الآن. ابدئي بطرح أول سؤال.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الأسئلة والإجابات. تأكدي من تشغيل تحديث قاعدة البيانات.</div>';}}
 async function submitCommunityAnswer(event,postId){
@@ -2384,6 +2461,70 @@ footer{margin-top:0!important;background:#123e32!important;padding:48px 0 22px!i
 .home-article-links a{min-height:58px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:13px 16px!important;background:#fff!important;border:1px solid #eee5dc!important;border-radius:12px!important;color:#174b3a!important;font-weight:700!important;text-decoration:none!important;box-shadow:0 2px 7px rgba(35,57,43,.025)!important}
 .home-article-links a span{color:#b3a477!important;flex:0 0 auto!important}
 @media(max-width:650px){.home-latest-articles{padding:28px 0!important}.home-latest-articles .visual-section-title h2{font-size:20px!important}.home-article-links{grid-template-columns:1fr!important;gap:9px!important}.home-article-links a{min-height:54px!important;font-size:13px!important}}
+</style>
+
+
+<style id="bounty-company-modal-and-logo-fix">
+/* إعادة الشعار كاملًا كما كان قبل وضعه داخل مربع */
+.bounty-header .brand-center{
+ position:absolute!important;left:50%!important;right:auto!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;width:auto!important;height:auto!important;
+ padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;
+ overflow:visible!important;z-index:5!important;
+}
+.bounty-header .brand-center img{
+ display:block!important;width:190px!important;height:78px!important;max-width:none!important;
+ object-fit:contain!important;object-position:center!important;padding:0!important;
+}
+@media(max-width:650px){
+ .bounty-header .brand-center img{width:150px!important;height:64px!important}
+}
+/* بطاقات الشركات والمتاجر قابلة للنقر */
+.trusted-company-card.trusted-company-clickable{
+ cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;
+}
+.trusted-company-card.trusted-company-clickable:hover,
+.trusted-company-card.trusted-company-clickable:focus-visible{
+ transform:translateY(-2px);box-shadow:0 9px 24px rgba(20,75,60,.12);
+ outline:2px solid #b8d7c5;outline-offset:2px;
+}
+.trusted-company-card-top{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.trusted-company-card-image,.trusted-company-card-placeholder{
+ width:112px!important;height:112px!important;flex:0 0 112px!important;
+ border-radius:14px!important;border:1px solid #e7ece6;background:#fff;
+ object-fit:contain!important;padding:6px;display:grid;place-items:center;
+}
+.trusted-company-card-title h3{margin:5px 0 0!important}
+.trusted-company-card p{line-height:1.8}
+.trusted-company-open{display:inline-block;margin-top:10px;padding:8px 13px;border-radius:10px;background:#edf5ef;color:#17634e;font-weight:800;font-size:13px}
+.trusted-company-modal{z-index:10050!important;overflow-y:auto;padding:18px}
+.trusted-company-modal.open{display:flex!important;align-items:center;justify-content:center}
+.trusted-company-modal-box{width:min(720px,96vw)!important;max-height:88vh!important;overflow-y:auto!important}
+.trusted-company-detail-head{display:flex;align-items:center;gap:18px;margin:8px 0 18px}
+.trusted-company-detail-image,.trusted-company-detail-placeholder{
+ width:150px!important;height:150px!important;flex:0 0 150px!important;
+ border-radius:16px!important;border:1px solid #e4e9e2;background:#fff;
+ object-fit:contain!important;padding:8px;display:grid;place-items:center;
+}
+.trusted-company-detail-title h2{color:#174c3c;margin:8px 0;font-size:23px}
+.trusted-company-detail-description{line-height:1.95;color:#56665e}
+.trusted-company-website{display:inline-block;color:#14745d;font-weight:800;text-decoration:none}
+.trusted-company-products-title{color:#174c3c;margin:22px 0 12px}
+.trusted-company-detail-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.trusted-company-detail-product{border:1px solid #e5ebe4;border-radius:14px;padding:10px;background:#fff;text-align:center}
+.trusted-company-detail-product img,.trusted-product-placeholder{
+ width:100%!important;aspect-ratio:1/1!important;height:auto!important;object-fit:cover!important;
+ border-radius:10px!important;background:#f7f9f5;display:grid;place-items:center;
+}
+.trusted-company-detail-product strong{display:block;margin-top:8px;color:#174c3c}
+@media(max-width:560px){
+ .trusted-company-card-image,.trusted-company-card-placeholder{width:88px!important;height:88px!important;flex-basis:88px!important}
+ .trusted-company-detail-head{align-items:flex-start;gap:12px}
+ .trusted-company-detail-image,.trusted-company-detail-placeholder{width:104px!important;height:104px!important;flex-basis:104px!important}
+ .trusted-company-detail-title h2{font-size:19px}
+ .trusted-company-modal-box{padding:16px!important}
+}
 </style>
 
 </body>
