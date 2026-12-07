@@ -944,7 +944,12 @@ main > #categories > .wrap > .bounty-picks-heading{
         <a href="https://www.tiktok.com/@bounty.ksa?_r=1&_t=ZS-9BCn7ljBEbE" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" title="تيك توك"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="social-fill" d="M19.6 8.1a6.8 6.8 0 0 1-4.2-1.5v8.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2.5h3.2c.2 2.2 1.8 4 4.2 4.3v3.3Z"/></svg></a>
         <a href="mailto:bounty.ksa@outlook.com" aria-label="البريد الإلكتروني" title="البريد الإلكتروني"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></a>
       </div>
-      <a class="brand brand-center" href="#home" aria-label="باونتي الرئيسية" onclick="showPage('home');return false"><img src="images/logo.png" alt="Bounty باونتي - دليلك للحياة الصحية"></a>
+      <a class="brand brand-center" href="#home" aria-label="باونتي الرئيسية" onclick="showPage('home');return false">
+        <span class="brand-square">
+          <img src="images/logo.png" alt="Bounty باونتي - دليلك للحياة الصحية" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+          <span class="brand-square-fallback" hidden><b>B</b><small>باونتي</small></span>
+        </span>
+      </a>
     </div>
   </div>
   <div class="side-menu-bar">
@@ -998,7 +1003,7 @@ main > #categories > .wrap > .bounty-picks-heading{
   <a href="#communityPage" onclick="showPage('communityPage');return false"><span>💬</span>اسأل مجتمع باونتي</a>
   <a href="#visualNew" onclick="showPage('visualNew');return false"><span>✦</span>جديدنا</a>
   <a href="#recipesPage" onclick="showPage('recipesPage');return false"><span>🥗</span>وصفات صحية</a>
-  <a href="#blog" onclick="showPage('blog');return false"><span>▤</span>آخر مقالات باونتي</a>
+  <a href="#blog" onclick="showPage('blog');return false"><span>▤</span>المدونة</a>
   <a href="#visualPromos" onclick="showPage('visualPromos');return false"><span>💡</span>اطلب ما تحتاجه</a>
  </div></div>
 </section>
@@ -1213,7 +1218,7 @@ main > #categories > .wrap > .bounty-picks-heading{
  </div>
 </section>
 
-<section class="contact-page-section" id="contactPage">
+<section class="contact-page-section page-hidden" id="contactPage">
  <div class="wrap">
   <div class="action-section-heading"><span>✉</span><div><small>نسعد بتواصلك</small><h2>تواصل معنا</h2></div></div>
   <div class="contact-page-card contact-redesign">
@@ -1869,7 +1874,7 @@ function renderBlogPosts(rows){
 }
 function renderHomeArticleTitles(){
  const box=document.getElementById('homeArticleLinks');if(!box)return;
- const rows=bountyBlogPosts.filter(p=>!(p.category||'').includes('قصص باونتي')).slice(0,5);
+ const rows=bountyBlogPosts.filter(p=>!(p.category||'').includes('قصص باونتي')).slice(0,4);
  box.innerHTML=rows.length?rows.map(p=>`<a href="#blog" onclick="showPage('blog');return false">${blogEscape(p.title)} <span>←</span></a>`).join(''):'<p class="empty">لا توجد مقالات منشورة حاليًا.</p>';
 }
 function renderStories(){
@@ -1907,7 +1912,7 @@ document.addEventListener('click',function(event){
  if(button){event.preventDefault();openFullArticle(button.dataset.articleIndex);}
 });
 
-setBountyPickMode('stores',document.querySelector('.bounty-pick-modes button'));
+document.querySelector('.bounty-pick-modes button')?.classList.add('active');
 loadBlogPosts();
 loadBountyPicks();
 showPage('home');
@@ -2272,6 +2277,115 @@ footer{margin-top:0!important;background:#123e32!important;padding:48px 0 22px!i
 @media(max-width:580px){.regions-preserved{padding:18px 0 22px!important}.regions-preserved .region-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}.regions-preserved .region-card{min-height:72px!important;padding:7px 9px!important}.regions-preserved .region-card strong{font-size:11px!important}.regions-preserved .region-card small{font-size:9px!important}.regions-preserved .region-card b{font-size:9px!important}}
 </style>
 
+
+<style id="bounty-final-requested-fixes">
+/* الشعار داخل مربع متناسق، مع بديل واضح إذا لم يتوفر ملف الصورة */
+.bounty-header .brand-center{width:auto!important;min-width:0!important}
+.brand-square{
+  width:76px!important;height:76px!important;aspect-ratio:1/1!important;
+  display:grid!important;place-items:center!important;overflow:hidden!important;
+  border:1px solid #e7e9df!important;border-radius:14px!important;
+  background:#fff!important;box-shadow:0 3px 12px rgba(20,75,60,.07)!important;
+}
+.brand-square img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;object-position:center!important;padding:5px!important}
+.brand-square-fallback{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#176b58;background:#f7faf6}
+.brand-square-fallback b{font-size:30px;line-height:1;font-weight:800}
+.brand-square-fallback small{font-size:12px;font-weight:700}
+@media(max-width:650px){
+ .brand-square{width:62px!important;height:62px!important;border-radius:12px!important}
+ .brand-square-fallback b{font-size:25px}
+}
+/* فلاتر المنتجات التي أضيفت من لوحة الإدارة */
+#categories #bountyProductFilters{display:flex!important}
+.bounty-picks-filters{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+ justify-content:flex-start!important;gap:9px!important;
+}
+.bounty-picks-filters button{
+ flex:0 0 auto!important;white-space:nowrap!important;
+ border-radius:30px!important;padding:9px 17px!important;
+}
+@media(max-width:650px){
+ .bounty-picks-filters{gap:7px!important}
+ .bounty-picks-filters button{font-size:12px!important;padding:8px 13px!important}
+}
+</style>
+<script id="bounty-pick-mode-restoration">
+(function(){
+  let currentPickMode = 'stores';
+
+  // يدعم قيم التصنيف الموجودة في سجلات لوحة الإدارة.
+  window.bountyPickMetaPublic = window.bountyPickMetaPublic || function(item){
+    const badge = String(item && item.badge || '').toLowerCase();
+    const kindValue = String(item && (item.kind || item.type || item.pick_type || item.item_type) || '').toLowerCase();
+    const isProduct = badge === 'featured_product' ||
+      /product|منتج/.test(kindValue);
+    return {kind:isProduct ? 'product' : 'store'};
+  };
+
+  window.setBountyPickMode = function(mode, button){
+    currentPickMode = mode === 'products' ? 'products' : 'stores';
+    document.querySelectorAll('.bounty-pick-modes button').forEach(function(btn){
+      btn.classList.toggle('active', btn === button);
+    });
+    const filters = document.getElementById('bountyProductFilters');
+    if(filters) filters.style.setProperty('display', 'flex', 'important');
+    if(currentPickMode === 'stores'){
+      activeBountyPickFilter = 'all';
+      document.querySelectorAll('.bounty-picks-filters button').forEach(function(btn,index){
+        btn.classList.toggle('active', index === 0);
+      });
+    }
+    if(typeof window.renderBountyPicks === 'function') window.renderBountyPicks();
+  };
+
+  // يتيح للعارض تصنيف المنتجات والمتاجر المضافة من لوحة الإدارة.
+  const originalRender = window.renderBountyPicks;
+  if(typeof originalRender === 'function' && !originalRender.__modeRestored){
+    const wrapped = function(){
+      const grid = document.getElementById('bountyPicksGrid');
+      if(!grid){ return originalRender.apply(this,arguments); }
+      const rows = Array.isArray(bountyPickRows) ? bountyPickRows : [];
+      const selected = rows.filter(function(item){
+        return window.bountyPickMetaPublic(item).kind === (currentPickMode === 'products' ? 'product' : 'store');
+      });
+      if(!selected.length){
+        grid.innerHTML = '<div class="bounty-picks-empty">لا توجد عناصر مضافة حاليًا ضمن هذا القسم.</div>';
+        return;
+      }
+      const filter = activeBountyPickFilter || 'all';
+      const filtered = currentPickMode === 'products' && filter !== 'all'
+        ? selected.filter(item => Array.isArray(item.classifications) && item.classifications.includes(filter))
+        : selected;
+      if(!filtered.length){
+        grid.innerHTML = '<div class="bounty-picks-empty">لا توجد منتجات مضافة حاليًا ضمن هذا التصنيف.</div>';
+        return;
+      }
+      const priorRows = bountyPickRows;
+      bountyPickRows = filtered;
+      try { originalRender.apply(this,arguments); }
+      finally { bountyPickRows = priorRows; }
+    };
+    wrapped.__modeRestored = true;
+    window.renderBountyPicks = wrapped;
+  }
+  const initialModeButton = document.querySelector('.bounty-pick-modes button');
+  window.setBountyPickMode('stores', initialModeButton);
+})();
+</script>
+
+
+<style id="bounty-home-articles-reference-layout">
+.home-latest-articles{padding:35px 0!important;background:#fbf8f2!important}
+.home-latest-articles .visual-section-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;margin-bottom:22px!important}
+.home-latest-articles .visual-section-title h2{margin:0!important;font-size:25px!important;color:#174b3a!important}
+.home-latest-articles .visual-section-title>a{color:#39745f!important;font-size:13px!important;font-weight:700!important;text-decoration:none!important;border-bottom:1px solid #d5dfd0!important;padding-bottom:3px!important}
+.home-article-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.home-article-links a{min-height:58px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:13px 16px!important;background:#fff!important;border:1px solid #eee5dc!important;border-radius:12px!important;color:#174b3a!important;font-weight:700!important;text-decoration:none!important;box-shadow:0 2px 7px rgba(35,57,43,.025)!important}
+.home-article-links a span{color:#b3a477!important;flex:0 0 auto!important}
+@media(max-width:650px){.home-latest-articles{padding:28px 0!important}.home-latest-articles .visual-section-title h2{font-size:20px!important}.home-article-links{grid-template-columns:1fr!important;gap:9px!important}.home-article-links a{min-height:54px!important;font-size:13px!important}}
+</style>
+
 </body>
 </html>
 
@@ -2333,3 +2447,75 @@ a:active,button:active,.visual-category:active,.visual-product:active,.listing:a
 .page-navigation{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .page-navigation .page-back,.page-navigation .page-home{display:inline-flex!important;visibility:visible!important}
 </style>
+
+
+<style id="bounty-requested-restorations">
+/* اختيارات باونتي: استعادة المظهر الأخضر الظاهر في المرجع */
+#categories.visual-categories{
+  background:#064b38!important;
+  color:#fff!important;
+  min-height:700px!important;
+  padding:42px 0 60px!important;
+}
+#categories .bounty-picks-heading{text-align:center!important;margin:0 auto 26px!important}
+#categories .bounty-picks-heading h1{color:#fff!important;font-size:36px!important;margin:0 0 5px!important}
+#categories .bounty-picks-heading h2{color:#e5f0e9!important;font-size:18px!important}
+#categories .bounty-pick-modes{display:flex!important;justify-content:flex-start!important;gap:12px!important;margin:24px 0 18px!important}
+#categories .bounty-pick-modes button{
+  min-width:185px!important;min-height:58px!important;border:1px solid #24745d!important;
+  border-radius:13px!important;background:#126b54!important;color:#fff!important;
+  font:700 15px inherit!important;padding:12px 20px!important;
+}
+#categories .bounty-pick-modes button.active{background:#fff!important;color:#175b49!important;border-color:#fff!important}
+#categories .bounty-picks-filters{display:none!important}
+#categories .bounty-picks-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#categories .bounty-picks-empty,#categories .bounty-picks-grid>.empty{
+  grid-column:1/-1!important;min-height:84px!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(255,255,255,.24)!important;border-radius:17px!important;
+  background:rgba(255,255,255,.10)!important;color:#e8f1ec!important;padding:20px!important;text-align:center!important;
+}
+#categories .bounty-pick-card{color:#173f32!important}
+@media(max-width:650px){
+ #categories.visual-categories{min-height:600px!important;padding:32px 0 45px!important}
+ #categories .bounty-picks-heading h1{font-size:29px!important}
+ #categories .bounty-pick-modes{justify-content:flex-start!important;gap:8px!important}
+ #categories .bounty-pick-modes button{min-width:0!important;flex:1!important;padding:10px 8px!important;font-size:13px!important}
+ #categories .bounty-picks-grid{grid-template-columns:1fr!important}
+}
+/* إصلاح زر الهمبرغر والطبقات الخاصة بالقائمة */
+.bounty-header .side-menu-bar{z-index:100001!important;pointer-events:auto!important}
+#menuToggle{position:relative!important;z-index:100002!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+body.drawer-open .drawer-backdrop{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+body.drawer-open .side-drawer{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
+.side-drawer{z-index:100003!important}
+.drawer-backdrop{z-index:100002!important}
+</style>
+<script id="bounty-hamburger-and-picks-fix">
+(function(){
+  function bindBountyControls(){
+    const toggle=document.getElementById('menuToggle');
+    if(toggle && !toggle.dataset.bountyBound){
+      toggle.dataset.bountyBound='1';
+      toggle.addEventListener('click',function(event){
+        event.preventDefault();event.stopPropagation();
+        if(document.body.classList.contains('drawer-open')) closeSideMenu();
+        else openSideMenu();
+      });
+    }
+    document.addEventListener('keydown',function(event){
+      if(event.key==='Escape') closeSideMenu();
+    });
+    const filters=document.getElementById('bountyProductFilters');
+    document.querySelectorAll('.bounty-pick-modes button').forEach(button=>{
+      if(button.dataset.filterBound)return;
+      button.dataset.filterBound='1';
+      button.addEventListener('click',function(){
+        if(filters) filters.style.setProperty('display',button.getAttribute('onclick')?.includes("'products'")?'flex':'none','important');
+      });
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindBountyControls);
+  else bindBountyControls();
+})();
+</script>
+
