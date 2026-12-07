@@ -2044,7 +2044,30 @@ function bountyBadgeMarkup(value){const labels={'featured_product':'⭐ منتج
 async function loadTrustedCompanies(){const box=document.getElementById('trustedCompaniesList');if(!box||!supabaseClient)return;try{const {data:companies,error}=await supabaseClient.from('bounty_trusted_companies').select('*').eq('status','published').order('created_at',{ascending:false});if(error)throw error;const {data:products,error:pe}=await supabaseClient.from('bounty_company_products').select('*').order('created_at',{ascending:true});if(pe)throw pe;box.innerHTML=(companies||[]).length?(companies||[]).map(c=>{const rows=(products||[]).filter(p=>String(p.company_id)===String(c.id));return `<article class="trusted-company-card">${c.image_url?`<img src="${escapeHTML(c.image_url)}" alt="${escapeHTML(c.name)}" style="max-width:180px;max-height:110px;object-fit:contain">`:''}${bountyBadgeMarkup(c.badge)}<h3>${escapeHTML(c.name)}</h3><p>${escapeHTML(c.description||'')}</p>${c.website?`<a href="${escapeHTML(c.website)}" target="_blank" rel="noopener">الموقع الإلكتروني</a>`:''}${c.city?`<p>مدينة المقر: ${escapeHTML(c.city)}</p>`:''}${c.points_of_sale?`<p>نقاط البيع: ${escapeHTML(c.points_of_sale)}</p>`:''}<div class="trusted-company-products">${rows.map(p=>`<div class="trusted-company-product">${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`:''}${bountyBadgeMarkup(p.badge)}<strong>${escapeHTML(p.name)}</strong></div>`).join('')}</div></article>`}).join(''):'<div class="empty">لا توجد شركات منشورة حاليًا.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الشركات حاليًا.</div>';}}
 async function loadPublicRecipes(){const box=document.getElementById('publicRecipesList');if(!box||!supabaseClient)return;try{const {data,error}=await supabaseClient.from('bounty_recipes').select('*').eq('status','approved').order('created_at',{ascending:false});if(error)throw error;box.innerHTML=(data||[]).length?(data||[]).map(r=>`<article class="public-recipe-card"><h3>${escapeHTML(r.name)}</h3><small>${escapeHTML(r.category||'')}</small>${r.suitable_for?`<p>مناسبة لفئة: ${escapeHTML(r.suitable_for)}</p>`:''}<p>${escapeHTML(r.description||'')}</p></article>`).join(''):'<div class="empty">لا توجد وصفات منشورة حاليًا.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الوصفات حاليًا.</div>';}}
 async function loadCommunityQuestions(){const box=document.getElementById('communityQuestions');if(!box||!supabaseClient)return;try{const {data:qs,error}=await supabaseClient.from('bounty_community_posts').select('*').eq('status','published').order('created_at',{ascending:false});if(error)throw error;const {data:answers,error:ae}=await supabaseClient.from('bounty_community_answers').select('*').order('created_at',{ascending:true});if(ae)throw ae;box.innerHTML=(qs||[]).length?(qs||[]).map(q=>{const replies=(answers||[]).filter(a=>String(a.post_id)===String(q.id));return `<article class="community-question"><p><strong>${escapeHTML(q.question)}</strong></p>${replies.map(a=>`<div class="community-answer">${escapeHTML(a.answer)}</div>`).join('')}<form class="community-answer-form" onsubmit="submitCommunityAnswer(event,'${String(q.id).replace(/[^a-zA-Z0-9-]/g,'')}')"><input name="answer" required maxlength="700" placeholder="اكتب إجابتك ليستفيد الجميع"><button class="search-button" type="submit">إضافة إجابة</button></form></article>`}).join(''):'<div class="empty">لا توجد أسئلة حتى الآن. ابدئي بطرح أول سؤال.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الأسئلة والإجابات. تأكدي من تشغيل تحديث قاعدة البيانات.</div>';}}
-async function submitCommunityAnswer(event,postId){event.preventDefault();const form=event.currentTarget;const answer=String(new FormData(form).get('answer')||'').trim();if(!answer)return;try{const {error}=await supabaseClient.from('bounty_community_answers').insert({post_id:postId,answer});if(error)throw error;await loadCommunityQuestions();}catch(e){alert('تعذرت إضافة الإجابة. تأكدي من إعداد قاعدة البيانات.');console.error(e);}}
+async function submitCommunityAnswer(event,postId){
+ event.preventDefault();
+ const form=event.currentTarget;
+ const answer=String(new FormData(form).get('answer')||'').trim();
+ const button=form.querySelector('button[type="submit"]');
+ if(!answer){alert('اكتبي الإجابة أولاً.');return;}
+ if(!supabaseClient){alert('تعذر الاتصال بقاعدة البيانات. حدّثي الصفحة وحاولي مرة أخرى.');return;}
+ if(!postId){alert('تعذر تحديد السؤال المراد الإجابة عنه. حدّثي الصفحة وحاولي مرة أخرى.');return;}
+ if(button){button.disabled=true;button.textContent='جارٍ إضافة الإجابة...';}
+ try{
+  const {error}=await supabaseClient
+   .from('bounty_community_answers')
+   .insert({post_id:String(postId).trim(),answer});
+  if(error)throw error;
+  form.reset();
+  await loadCommunityQuestions();
+ }catch(e){
+  console.error('Bounty community answer insert failed:',e);
+  const detail=e&&e.message?e.message:'خطأ غير معروف';
+  alert('تعذرت إضافة الإجابة: '+detail);
+ }finally{
+  if(button){button.disabled=false;button.textContent='إضافة إجابة';}
+ }
+}
 document.getElementById('communityQuestionForm')?.addEventListener('submit',async e=>{e.preventDefault();const question=document.getElementById('communityQuestion').value.trim();try{const {error}=await supabaseClient.from('bounty_community_posts').insert({question,status:'published'});if(error)throw error;document.getElementById('communityQuestion').value='';await loadCommunityQuestions();}catch(err){alert('تعذر إرسال السؤال.');console.error(err);}});
 document.getElementById('publicRecipeForm')?.addEventListener('submit',async e=>{e.preventDefault();const payload={name:document.getElementById('publicRecipeName').value.trim(),category:document.getElementById('publicRecipeCategory').value.trim(),suitable_for:document.getElementById('publicRecipeSuitable').value.trim()||null,description:document.getElementById('publicRecipeDescription').value.trim(),status:'pending'};try{const {error}=await supabaseClient.from('bounty_recipes').insert(payload);if(error)throw error;e.target.reset();alert('وصلت الوصفة للإدارة لاعتمادها قبل النشر.');}catch(err){alert('تعذر إرسال الوصفة.');console.error(err);}});
 
