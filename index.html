@@ -1411,13 +1411,13 @@ function renderHomeHighlights(){
   'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&q=85',
   'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&q=85'
  ];
- const rows=listings.slice(0,4);
- featured.innerHTML=rows.map((x,i)=>`<article class="visual-product" onclick="showListing('${escapeHTML(x.id)}')">
+ const rows=listings.filter(x=>x.featuredStore||String(x.tags||'').includes('[bounty_featured_store]')).slice(0,4);
+ featured.innerHTML=rows.length?rows.map((x,i)=>`<article class="visual-product" onclick="showListing('${escapeHTML(x.id)}')">
   <span class="product-badge">${i===0?'عضوي 🌿':i===1?'خالي من الجلوتين':'مختار بعناية'}</span>
   <img src="${photos[i%photos.length]}" alt="">
   <span class="product-heart">♡</span>
   <div class="product-content"><strong>${escapeHTML(x.name)}</strong><p>${escapeHTML(x.desc)}</p><small>📍 ${escapeHTML(x.region)} · ${escapeHTML(x.type)}</small></div>
- </article>`).join('');
+ </article>`).join(''):'<div class="empty">لا توجد متاجر مميزة حاليًا.</div>';
  const recent=listings.filter(x=>String(x.id).startsWith('db_')).slice(0,3);
  const miniRows=(recent.length?recent:rows.slice(0,3));
  fresh.innerHTML=miniRows.map((x,i)=>`<button type="button" class="new-mini" onclick="showListing('${escapeHTML(x.id)}')">
@@ -1505,6 +1505,7 @@ async function loadActivities(){
    phone:row.phone||row.contact_phone||row.whatsapp||'',
    desc:row.description||row.desc||row.details||'',
    tags:row.tags||row.keywords||'',
+   featuredStore:String(row.tags||'').includes('[bounty_featured_store]'),
    website:row.website||row.website_url||'',
    google_maps_url:row.google_maps_url||row.maps_url||row.map_url||'',
    address:row.address||row.location_text||'',
@@ -2527,6 +2528,17 @@ footer{margin-top:0!important;background:#123e32!important;padding:48px 0 22px!i
 }
 </style>
 
+
+<style id="bounty-mobile-logo-fix">
+@media(max-width:700px){
+ .utility-inner{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:112px!important;padding:8px 0!important}
+ .brand.brand-center{position:static!important;transform:none!important;flex:0 1 auto!important;min-width:0!important;width:auto!important;max-width:48%!important;display:flex!important;justify-content:center!important}
+ .brand.brand-center img{width:clamp(118px,38vw,168px)!important;height:78px!important;max-width:100%!important;object-fit:contain!important}
+ .bounty-social{flex:0 1 42%!important;min-width:0!important;display:flex!important;justify-content:flex-start!important;gap:7px!important}
+ .bounty-social a{width:38px!important;height:38px!important;min-width:38px!important}
+}
+@media(max-width:420px){.utility-inner{min-height:94px!important}.brand.brand-center{max-width:43%!important}.brand.brand-center img{width:118px!important;height:66px!important}.bounty-social{gap:4px!important}.bounty-social a{width:32px!important;height:32px!important;min-width:32px!important}}
+</style>
 </body>
 </html>
 
