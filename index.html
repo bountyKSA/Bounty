@@ -922,8 +922,22 @@ main > #categories > .wrap > .bounty-picks-heading{
 .bounty-public-form input,.bounty-public-form textarea{width:100%;min-width:0;padding:13px;border:1px solid #d8e3da;border-radius:11px;background:#fff;font:inherit}
 .bounty-public-form textarea{grid-column:1/-1;min-height:110px}
 .bounty-recipe-form{grid-template-columns:repeat(2,minmax(0,1fr))}.bounty-recipe-form button{grid-column:1/-1;justify-self:start}
-.bounty-community-list,.bounty-recipe-grid,.trusted-companies-grid{display:grid;gap:14px}
+.bounty-community-list,.bounty-recipe-grid,.trusted-companies-grid{display:grid;gap:18px}
+.bounty-recipe-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .community-question,.public-recipe-card,.trusted-company-card{padding:18px;border:1px solid #e2e9e2;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(20,60,40,.05)}
+.public-recipe-card{padding:12px;overflow:hidden;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.public-recipe-card:hover{transform:translateY(-3px);box-shadow:0 9px 24px rgba(20,60,40,.11)}
+.public-recipe-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:#f1f5f0}
+.public-recipe-card .recipe-card-placeholder{display:grid;place-items:center;width:100%;aspect-ratio:1/1;border-radius:12px;background:#f1f5f0;color:#628071;font-size:42px}
+.public-recipe-card h3{margin:10px 2px 4px;color:#174c3c;font-size:17px}
+.public-recipe-card small{color:#718176}
+.public-recipe-card .recipe-card-open{display:inline-block;margin:8px 2px 2px;color:#17634d;font-size:13px;font-weight:700}
+.recipe-detail-card{max-width:900px;margin:24px auto;padding:clamp(16px,3vw,30px);border:1px solid #e2e9e2;border-radius:20px;background:#fff;box-shadow:0 8px 28px rgba(20,60,40,.07)}
+.recipe-detail-card img{width:100%;max-height:480px;object-fit:cover;border-radius:15px;margin-bottom:20px}
+.recipe-detail-card h1{color:#174c3c;margin:8px 0 14px}.recipe-detail-card .recipe-detail-content{white-space:pre-wrap;line-height:2;color:#46574d}
+.recipe-detail-back{border:1px solid #d7e5da;background:#f2f7f2;color:#175c47;border-radius:12px;padding:10px 16px;font:inherit;cursor:pointer}
+@media(max-width:850px){.bounty-recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.bounty-recipe-grid{gap:10px}.public-recipe-card{padding:8px}.public-recipe-card h3{font-size:14px}}
 .community-answer{margin:10px 0;padding:12px;border-radius:12px;background:#f2f7f2}
 .community-answer-form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
 .community-answer-form input{min-width:0;padding:11px;border:1px solid #d8e3da;border-radius:10px;font:inherit}
@@ -1163,6 +1177,7 @@ main > #categories > .wrap > .bounty-picks-heading{
 <section class="page-hidden" id="recipesPage"><div class="wrap bounty-public-page"><div class="section-head"><h1 class="section-title">وصفات صحية 🥗</h1><p class="section-desc">وصفات وأفكار تناسب احتياجاتك الغذائية.</p></div>
 <form id="publicRecipeForm" class="bounty-public-form bounty-recipe-form"><input id="publicRecipeName" maxlength="180" required placeholder="اسم الوصفة"><input id="publicRecipeCategory" maxlength="100" required placeholder="التصنيف"><input id="publicRecipeSuitable" maxlength="160" placeholder="مناسبة لفئة (اختياري)"><textarea id="publicRecipeDescription" maxlength="1500" required placeholder="المكونات وطريقة التحضير"></textarea><label for="publicRecipeImage">صورة الوصفة (اختيارية)</label><input id="publicRecipeImage" type="file" accept="image/*"><small>يمكنك إرسال الوصفة بدون صورة. الحد الأقصى للصورة 5 ميجابايت.</small><button class="search-button" type="submit">إرسال الوصفة للاعتماد</button></form>
 <div id="publicRecipesList" class="bounty-recipe-grid"><div class="empty">جارٍ تحميل الوصفات...</div></div></div></section>
+<section class="page-hidden" id="recipeDetailPage"><div class="wrap bounty-public-page"><button type="button" class="recipe-detail-back" onclick="showPage('recipesPage')">← العودة للوصفات</button><article id="recipeDetailContent" class="recipe-detail-card"></article></div></section>
 <section class="page-hidden" id="companiesPage"><div class="wrap bounty-public-page"><div class="section-head"><h1 class="section-title">شركات الغذاء والمنتجات الصحية</h1><p class="section-desc">شركات موثوقة وقوائم منتجاتها.</p></div><div id="trustedCompaniesList" class="trusted-companies-grid"><div class="empty">جارٍ تحميل الشركات...</div></div></div></section>
 <section class="blog" id="blog">
  <div class="wrap">
@@ -1843,6 +1858,8 @@ function showPage(page){
   show('communityPage');loadCommunityQuestions();
  }else if(page==='recipesPage'){
   show('recipesPage');loadPublicRecipes();
+ }else if(page==='recipeDetailPage'){
+  show('recipeDetailPage');
  }else if(page==='companiesPage'){
   show('companiesPage');loadTrustedCompanies();
  }else if(page==='storiesPage'){
@@ -1997,7 +2014,8 @@ document.addEventListener('keydown',function(event){
  if(event.key==='Escape') closeTrustedCompanyDetails();
 });
 
-async function loadPublicRecipes(){const box=document.getElementById('publicRecipesList');if(!box||!supabaseClient)return;try{const {data,error}=await supabaseClient.from('bounty_recipes').select('*').eq('status','approved').order('created_at',{ascending:false});if(error)throw error;box.innerHTML=(data||[]).length?(data||[]).map(r=>{const recipeText=r.content||r.description||'';return `<article class="public-recipe-card">${r.image_url?`<img src="${escapeHTML(r.image_url)}" alt="${escapeHTML(r.name)}" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px">`:''}<h3>${escapeHTML(r.name)}</h3><small>${escapeHTML(r.category||'')}</small>${r.suitable_for?`<p>مناسبة لفئة: ${escapeHTML(r.suitable_for)}</p>`:''}<p>${escapeHTML(recipeText)}</p></article>`;}).join(''):'<div class="empty">لا توجد وصفات منشورة حاليًا.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الوصفات حاليًا.</div>';}}
+function openBountyRecipe(recipeId){const recipe=(window.bountyPublicRecipes||[]).find(r=>String(r.id)===String(recipeId));if(!recipe)return;const box=document.getElementById('recipeDetailContent');if(!box)return;const content=recipe.content||recipe.description||'';box.innerHTML=`${recipe.image_url?`<img src="${escapeHTML(recipe.image_url)}" alt="${escapeHTML(recipe.name||'الوصفة')}">`:''}<small>${escapeHTML(recipe.category||'وصفات صحية')}</small><h1>${escapeHTML(recipe.name||'وصفة صحية')}</h1>${recipe.suitable_for?`<p><strong>مناسبة لفئة:</strong> ${escapeHTML(recipe.suitable_for)}</p>`:''}<div class="recipe-detail-content">${escapeHTML(content)}</div>`;showPage('recipeDetailPage');window.scrollTo({top:0,behavior:'smooth'});}
+async function loadPublicRecipes(){const box=document.getElementById('publicRecipesList');if(!box||!supabaseClient)return;try{const {data,error}=await supabaseClient.from('bounty_recipes').select('*').eq('status','approved').order('created_at',{ascending:false});if(error)throw error;window.bountyPublicRecipes=data||[];box.innerHTML=window.bountyPublicRecipes.length?window.bountyPublicRecipes.map(r=>`<article class="public-recipe-card" role="button" tabindex="0" onclick="openBountyRecipe('${String(r.id).replace(/[^a-zA-Z0-9_-]/g,'')}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBountyRecipe('${String(r.id).replace(/[^a-zA-Z0-9_-]/g,'')}')}">${r.image_url?`<img src="${escapeHTML(r.image_url)}" alt="${escapeHTML(r.name||'الوصفة')}" loading="lazy">`:'<div class="recipe-card-placeholder">🥗</div>'}<h3>${escapeHTML(r.name||'وصفة صحية')}</h3><small>${escapeHTML(r.category||'')}</small><span class="recipe-card-open">عرض الوصفة ←</span></article>`).join(''):'<div class="empty">لا توجد وصفات منشورة حاليًا.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الوصفات حاليًا.</div>';}}
 async function loadCommunityQuestions(){const box=document.getElementById('communityQuestions');if(!box||!supabaseClient)return;try{const {data:qs,error}=await supabaseClient.from('bounty_community_posts').select('*').eq('status','published').order('created_at',{ascending:false});if(error)throw error;const {data:answers,error:ae}=await supabaseClient.from('bounty_community_answers').select('*').order('created_at',{ascending:true});if(ae)throw ae;box.innerHTML=(qs||[]).length?(qs||[]).map(q=>{const replies=(answers||[]).filter(a=>String(a.post_id)===String(q.id));return `<article class="community-question"><p><strong>${escapeHTML(q.question)}</strong></p>${replies.map(a=>`<div class="community-answer">${escapeHTML(a.answer)}</div>`).join('')}<form class="community-answer-form" onsubmit="submitCommunityAnswer(event,'${String(q.id).replace(/[^a-zA-Z0-9-]/g,'')}')"><input name="answer" required maxlength="700" placeholder="اكتب إجابتك ليستفيد الجميع"><button class="search-button" type="submit">إضافة إجابة</button></form></article>`}).join(''):'<div class="empty">لا توجد أسئلة حتى الآن. ابدئي بطرح أول سؤال.</div>';}catch(e){console.error(e);box.innerHTML='<div class="empty">تعذر تحميل الأسئلة والإجابات. تأكدي من تشغيل تحديث قاعدة البيانات.</div>';}}
 async function submitCommunityAnswer(event,postId){
  event.preventDefault();
